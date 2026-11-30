@@ -1,7 +1,7 @@
 # Preparar uma versão pública
 
-O aplicativo funciona sem repositório. A consulta de atualizações fica desativada
-até que uma compilação forneça `GitHubRepository` no formato `usuario/repositorio`.
+O repositório padrão é `buenomarcoslima/Onda-Music`, configurado em `Onda.csproj`.
+Uma compilação pode sobrescrevê-lo usando `GitHubRepository=usuario/repositorio`.
 Não coloque tokens ou credenciais no executável. Esta integração é para releases públicas.
 
 1. Revise os arquivos e escolha uma licença antes de publicar. `bin`, `obj` e `dist`
@@ -26,4 +26,5 @@ Falhas de rede não impedem a reprodução. Pré-releases são ignoradas.
 ## Publicação automática
 
 O workflow em .github/workflows/release.yml compila no GitHub ao alterar Onda.csproj na branch main. Incremente Version e atualize RELEASE_NOTES.md para cada lançamento. Ele publica o executável e seu SHA-256; versões já publicadas não são substituídas. Também pode ser iniciado manualmente pela aba Actions.
+
 
