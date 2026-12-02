@@ -2,17 +2,18 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:Onda">
 
-    <!-- Paleta: tinta azulada + menta (identidade própria, sem copiar o verde-neon de ninguém) -->
-    <Color x:Key="Bg0C">#0B0F14</Color>
-    <SolidColorBrush x:Key="Bg0" Color="#0B0F14"/>
-    <SolidColorBrush x:Key="Bg1" Color="#10161D"/>
-    <SolidColorBrush x:Key="Bg2" Color="#18212B"/>
-    <SolidColorBrush x:Key="Bg3" Color="#202B37"/>
-    <SolidColorBrush x:Key="Line" Color="#253141"/>
-    <SolidColorBrush x:Key="Text" Color="#E8EDF3"/>
-    <SolidColorBrush x:Key="Muted" Color="#8995A5"/>
-    <SolidColorBrush x:Key="Accent" Color="#3EE6C3"/>
-    <SolidColorBrush x:Key="AccentDark" Color="#06231D"/>
+    <!-- Paleta: preto azulado + azul do logotipo do Onda (estilo player escuro, painéis arredondados) -->
+    <Color x:Key="Bg0C">#07090D</Color>
+    <SolidColorBrush x:Key="Bg0" Color="#07090D"/>
+    <SolidColorBrush x:Key="Bg1" Color="#10151D"/>
+    <SolidColorBrush x:Key="Bg2" Color="#1A212C"/>
+    <SolidColorBrush x:Key="Bg3" Color="#252E3C"/>
+    <SolidColorBrush x:Key="Line" Color="#262F3D"/>
+    <SolidColorBrush x:Key="Text" Color="#F1F4F8"/>
+    <SolidColorBrush x:Key="Muted" Color="#9AA6B8"/>
+    <SolidColorBrush x:Key="Accent" Color="#3F8CF4"/>
+    <!-- AccentDark = cor do texto/ícone sobre o azul (branco) -->
+    <SolidColorBrush x:Key="AccentDark" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="Coral" Color="#FF6B81"/>
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
@@ -66,10 +67,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#6AF2D6"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#6AA8F8"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#2FC9A9"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#2F74D8"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -87,12 +88,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" CornerRadius="18" Background="{StaticResource Accent}" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Bd" CornerRadius="23" Background="{StaticResource Accent}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#6AF2D6"/></Trigger>
-                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="#2FC9A9"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#6AA8F8"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="#2F74D8"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -109,11 +110,11 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" CornerRadius="18" BorderThickness="1" BorderBrush="{StaticResource Line}" Background="Transparent" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Bd" CornerRadius="23" BorderThickness="1" BorderBrush="#3A4558" Background="Transparent" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{StaticResource Bg3}"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#14FFFFFF"/><Setter TargetName="Bd" Property="BorderBrush" Value="#6B7788"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -135,12 +136,12 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Bg2}"/>
                             <Setter Property="Foreground" Value="{StaticResource Text}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Bg3}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#1FFFFFFF"/>
                             <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -179,7 +180,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid Background="Transparent">
-                        <Border Height="4" CornerRadius="2" Background="#33445A" VerticalAlignment="Center"/>
+                        <Border Height="4" CornerRadius="2" Background="#3A4558" VerticalAlignment="Center"/>
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource SliderFill}"/>
@@ -208,7 +209,7 @@
 
     <Style x:Key="ThinProgress" TargetType="ProgressBar">
         <Setter Property="Height" Value="4"/>
-        <Setter Property="Background" Value="#33445A"/>
+        <Setter Property="Background" Value="#3A4558"/>
         <Setter Property="Foreground" Value="{StaticResource Accent}"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -377,12 +378,26 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
-                    <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="14,8" MinWidth="190">
-                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="False"/>
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="10,9" MinWidth="220">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <ContentPresenter ContentSource="Icon" TextElement.FontFamily="{StaticResource IconFont}" TextElement.FontSize="14"
+                                              TextElement.Foreground="{StaticResource Muted}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="False" VerticalAlignment="Center"/>
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Bd" Property="Background" Value="{StaticResource Bg3}"/></Trigger>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Bd" Property="Background" Value="#26FFFFFF"/></Trigger>
                     </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Background="{StaticResource Line}" Margin="8,4"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -397,12 +412,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Bd" CornerRadius="10" Background="Transparent" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Bd" CornerRadius="6" Background="Transparent" Padding="{TemplateBinding Padding}">
                         <ContentPresenter/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{StaticResource Bg2}"/></Trigger>
-                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="{StaticResource Bg3}"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#14FFFFFF"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1FFFFFFF"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -419,6 +434,86 @@
         <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
     </Style>
 
+
+    <!-- ===== Barra de título personalizada ===== -->
+    <Style x:Key="CaptionButton" TargetType="Button">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1FFFFFFF"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="#14FFFFFF"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CloseCaptionButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#E81123"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="#B80E1C"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Caixa de busca em pílula, com lupa e texto de dica ===== -->
+    <Style x:Key="SearchTextBox" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource Text}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
+        <Setter Property="Background" Value="{StaticResource Bg2}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="MinHeight" Value="46"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Bd" CornerRadius="23" BorderThickness="1.5" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                        <Grid>
+                            <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="16" Foreground="{StaticResource Muted}"
+                                       Margin="18,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                            <TextBlock x:Name="Hint" Text="O que você quer ouvir?" Foreground="{StaticResource Muted}" FontSize="{TemplateBinding FontSize}"
+                                       Margin="48,0,16,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="48,0,16,0" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="#3A4558"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Botões de ação das linhas (coração, baixar, mais): aparecem ao passar o mouse -->
+    <Style x:Key="RowAction" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="Opacity" Value="0"/>
+    </Style>
+
     <Style x:Key="MutedText" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{StaticResource Muted}"/>
         <Setter Property="FontSize" Value="12.5"/>
@@ -427,35 +522,42 @@
 
     <!-- ===== Linha de faixa ===== -->
     <DataTemplate x:Key="TrackTemplate">
-        <Grid Height="48">
+        <Grid Height="56" Background="Transparent">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="76"/>
+                <ColumnDefinition Width="58"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="58"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Border Width="68" Height="38" CornerRadius="6" Background="{StaticResource Bg3}" ClipToBounds="True" HorizontalAlignment="Left">
+            <Border Width="44" Height="44" CornerRadius="4" Background="{StaticResource Bg3}" HorizontalAlignment="Left">
                 <Grid>
-                    <Image Source="{Binding ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill"/>
-                    <Border x:Name="PlayingMark" Background="#99000000" Visibility="Collapsed">
+                    <Image Source="{Binding ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill">
+                        <Image.Clip><RectangleGeometry Rect="0,0,44,44" RadiusX="4" RadiusY="4"/></Image.Clip>
+                    </Image>
+                    <Border x:Name="PlayingMark" Background="#99000000" CornerRadius="4" Visibility="Collapsed">
                         <TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource Accent}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                 </Grid>
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,12,0">
-                <TextBlock x:Name="TitleTb" Text="{Binding Title}" FontSize="14" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis"/>
-                <TextBlock Text="{Binding Channel}" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                <TextBlock x:Name="TitleTb" Text="{Binding Title}" FontSize="14.5" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Channel}" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
             </StackPanel>
             <TextBlock Grid.Column="2" Text="{Binding DurationText}" Style="{StaticResource MutedText}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0"/>
-            <Button Grid.Column="3" Tag="fav" Style="{StaticResource IconButton}" ToolTip="Favoritar">
+            <Button x:Name="HeartBtn" Grid.Column="3" Tag="fav" Style="{StaticResource RowAction}" ToolTip="Favoritar">
                 <TextBlock x:Name="HeartTb" Text="&#xEB51;"/>
             </Button>
-            <Button Grid.Column="4" Tag="download" Style="{StaticResource IconButton}" ToolTip="Baixar áudio/vídeo" Content="&#xE896;"/>
-            <Button Grid.Column="5" Tag="more" Style="{StaticResource IconButton}" ToolTip="Mais opções" Content="&#xE712;"/>
+            <Button x:Name="DlBtn" Grid.Column="4" Tag="download" Style="{StaticResource RowAction}" ToolTip="Baixar áudio/vídeo" Content="&#xE896;"/>
+            <Button x:Name="MoreBtn" Grid.Column="5" Tag="more" Style="{StaticResource RowAction}" ToolTip="Mais opções" Content="&#xE712;"/>
         </Grid>
         <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <Setter TargetName="HeartBtn" Property="Opacity" Value="1"/>
+                <Setter TargetName="DlBtn" Property="Opacity" Value="1"/>
+                <Setter TargetName="MoreBtn" Property="Opacity" Value="1"/>
+            </DataTrigger>
             <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                 <Setter TargetName="PlayingMark" Property="Visibility" Value="Visible"/>
                 <Setter TargetName="TitleTb" Property="Foreground" Value="{StaticResource Accent}"/>
@@ -463,6 +565,7 @@
             <DataTrigger Binding="{Binding IsFavorite}" Value="True">
                 <Setter TargetName="HeartTb" Property="Text" Value="&#xEB52;"/>
                 <Setter TargetName="HeartTb" Property="Foreground" Value="{StaticResource Coral}"/>
+                <Setter TargetName="HeartBtn" Property="Opacity" Value="1"/>
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
@@ -487,6 +590,276 @@
                 <Button Tag="remove" Style="{StaticResource IconButton}" ToolTip="Remover da lista" Content="&#xE74D;" Visibility="{Binding IsFinished, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
         </Grid>
+    </DataTemplate>
+
+
+    <!-- ===== Aba Início: cartões, atalhos e botão de play redondo ===== -->
+    <Style x:Key="CardButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        <Setter Property="Padding" Value="8"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" CornerRadius="8" Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#14FFFFFF"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="#0AFFFFFF"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ShortcutTile" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        <Setter Property="Height" Value="56"/>
+        <Setter Property="Margin" Value="0,0,12,12"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" CornerRadius="6" Background="#1FFFFFFF" ClipToBounds="True">
+                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#33FFFFFF"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1AFFFFFF"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FabButton" TargetType="Button">
+        <Setter Property="Width" Value="44"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentDark}"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Opacity" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" CornerRadius="22" Background="{StaticResource Accent}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#6AA8F8"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="#2F74D8"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Cartão de faixa (carrossel "Tocou recentemente") -->
+    <DataTemplate x:Key="TrackCardTemplate">
+        <Grid x:Name="Root" Width="164" Margin="0,0,8,0">
+            <Button Style="{StaticResource CardButton}" Tag="play">
+                <StackPanel>
+                    <Border Width="148" Height="148" CornerRadius="8" Background="{StaticResource Bg3}" HorizontalAlignment="Left">
+                        <Image Source="{Binding ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill">
+                            <Image.Clip><RectangleGeometry Rect="0,0,148,148" RadiusX="8" RadiusY="8"/></Image.Clip>
+                        </Image>
+                    </Border>
+                    <TextBlock x:Name="TitleTb" Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,10,0,0"/>
+                    <TextBlock Text="{Binding Channel}" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Fab" Style="{StaticResource FabButton}" Tag="play" Content="&#xE768;"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,100,16,0"/>
+        </Grid>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="Root" Property="IsMouseOver" Value="True">
+                <Setter TargetName="Fab" Property="Opacity" Value="1"/>
+            </Trigger>
+            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                <Setter TargetName="TitleTb" Property="Foreground" Value="{StaticResource Accent}"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Cartão de playlist (carrossel "Suas playlists"): clicar abre, o botão redondo toca -->
+    <DataTemplate x:Key="PlaylistCardTemplate">
+        <Grid x:Name="Root" Width="164" Margin="0,0,8,0">
+            <Button Style="{StaticResource CardButton}" Tag="open">
+                <StackPanel>
+                    <Border Width="148" Height="148" CornerRadius="8" Background="{StaticResource Bg3}" HorizontalAlignment="Left">
+                        <Grid>
+                            <Grid.Clip><RectangleGeometry Rect="0,0,148,148" RadiusX="8" RadiusY="8"/></Grid.Clip>
+                            <TextBlock Text="&#xE93F;" FontFamily="{StaticResource IconFont}" FontSize="44" Foreground="{StaticResource Muted}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Image Source="{Binding CoverTrack.ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill"/>
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,10,0,0"/>
+                    <TextBlock Text="{Binding CountText}" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Fab" Style="{StaticResource FabButton}" Tag="playPlaylist" Content="&#xE768;"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,100,16,0"/>
+        </Grid>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="Root" Property="IsMouseOver" Value="True">
+                <Setter TargetName="Fab" Property="Opacity" Value="1"/>
+            </Trigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+
+    <!-- ===== Estilo player moderno: biblioteca, pílulas, engrenagem, play grande ===== -->
+    <Style x:Key="LibRow" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        <Setter Property="Height" Value="58"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" CornerRadius="8" Background="Transparent" Padding="7,0">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#14FFFFFF"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1FFFFFFF"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PillToggle" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="Padding" Value="14,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" CornerRadius="15" Background="#1FFFFFFF" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#33FFFFFF"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Accent}"/>
+                            <Setter Property="Foreground" Value="{StaticResource AccentDark}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="NavIconButton" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="Height" Value="34"/>
+        <Setter Property="Margin" Value="0,3,10,3"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" CornerRadius="17" Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF"/>
+                            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#1FFFFFFF"/>
+                            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PlayFab" TargetType="Button">
+        <Setter Property="Width" Value="56"/>
+        <Setter Property="Height" Value="56"/>
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+        <Setter Property="FontSize" Value="22"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentDark}"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" CornerRadius="28" Background="{StaticResource Accent}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#6AA8F8"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="#2F74D8"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="TopResultCard" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        <Setter Property="Padding" Value="20"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" CornerRadius="10" Background="#14FFFFFF" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#26FFFFFF"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Cartão de playlist do YouTube (resultados da busca) -->
+    <DataTemplate x:Key="YtPlaylistCardTemplate">
+        <Grid x:Name="Root" Width="164" Margin="0,0,8,0">
+            <Button Style="{StaticResource CardButton}" Tag="open">
+                <StackPanel>
+                    <Border Width="148" Height="148" CornerRadius="8" Background="{StaticResource Bg3}" HorizontalAlignment="Left">
+                        <Grid>
+                            <Grid.Clip><RectangleGeometry Rect="0,0,148,148" RadiusX="8" RadiusY="8"/></Grid.Clip>
+                            <TextBlock Text="&#xE93F;" FontFamily="{StaticResource IconFont}" FontSize="44" Foreground="{StaticResource Muted}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Image Source="{Binding ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill"/>
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,10,0,0"/>
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Fab" Style="{StaticResource FabButton}" Tag="open" Content="&#xE768;"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,100,16,0"/>
+        </Grid>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="Root" Property="IsMouseOver" Value="True">
+                <Setter TargetName="Fab" Property="Opacity" Value="1"/>
+            </Trigger>
+        </DataTemplate.Triggers>
     </DataTemplate>
 
 </ResourceDictionary>

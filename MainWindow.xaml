@@ -3,88 +3,157 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="clr-namespace:Onda.Core"
         Title="Onda" Width="1140" Height="740" MinWidth="900" MinHeight="580"
+        StateChanged="Window_StateChanged" SourceInitialized="Window_SourceInitialized"
         WindowStartupLocation="CenterScreen" Icon="Resources/onda.ico"
         Background="{StaticResource Bg0}" Foreground="{StaticResource Text}"
         FontFamily="{StaticResource UiFont}" FontSize="14"
         UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Ideal">
-    <Grid>
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"
+                      UseAeroCaptionButtons="False" NonClientFrameEdges="None"/>
+    </WindowChrome.WindowChrome>
+    <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="94"/>
+            <RowDefinition Height="88"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0">
+        <!-- ============ Barra de título personalizada ============ -->
+        <Grid Grid.Row="0" Background="Transparent">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0" IsHitTestVisible="False">
+                <Image Source="Resources/onda.ico" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="Onda" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" WindowChrome.IsHitTestVisibleInChrome="True">
+                <RadioButton x:Name="NavSet" Style="{StaticResource NavIconButton}" GroupName="nav" Tag="settings" Checked="Nav_Checked" ToolTip="Configurações" Content="&#xE713;"/>
+                <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="Minimizar" Click="MinimizeWindow_Click"/>
+                <Button x:Name="MaxBtn" Style="{StaticResource CaptionButton}" Content="&#xE922;" ToolTip="Maximizar" Click="MaximizeWindow_Click"/>
+                <Button Style="{StaticResource CloseCaptionButton}" Content="&#xE8BB;" ToolTip="Fechar" Click="CloseWindow_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="244"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
             <!-- ============ Barra lateral ============ -->
-            <Border Background="{StaticResource Bg1}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
-                <Grid Margin="14,18,14,12">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <StackPanel Orientation="Horizontal" Margin="8,0,0,20">
-                        <Image Source="Resources/onda.ico" Width="30" Height="30"/>
-                        <TextBlock Text="Onda" FontSize="22" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel Grid.Row="1">
-                        <RadioButton x:Name="NavSearch" Style="{StaticResource NavButton}" GroupName="nav" Tag="search" Checked="Nav_Checked" IsChecked="True">
-                            <StackPanel Orientation="Horizontal"><TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE721;" Width="26"/><TextBlock Text="Buscar"/></StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="NavFav" Style="{StaticResource NavButton}" GroupName="nav" Tag="favorites" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock FontFamily="{StaticResource IconFont}" Text="&#xEB51;" Width="26"/><TextBlock Text="Favoritos"/></StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="NavDl" Style="{StaticResource NavButton}" GroupName="nav" Tag="downloads" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE896;" Width="26"/>
-                                <TextBlock Text="Downloads"/>
-                                <TextBlock x:Name="DlBadge" Margin="8,0,0,0" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Visibility="Collapsed"/>
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="NavSet" Style="{StaticResource NavButton}" GroupName="nav" Tag="settings" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE713;" Width="26"/><TextBlock Text="Configurações"/></StackPanel>
-                        </RadioButton>
-                    </StackPanel>
-                    <Grid Grid.Row="2" Margin="14,22,0,6">
-                        <TextBlock Text="Suas playlists" Foreground="{StaticResource Muted}" FontSize="12.5" VerticalAlignment="Center"/>
-                        <Button HorizontalAlignment="Right" Style="{StaticResource IconButton}" Width="30" Height="30" Content="&#xE710;" ToolTip="Nova playlist" Click="NewPlaylist_Click"/>
-                    </Grid>
-                    <ListBox x:Name="PlaylistList" Grid.Row="3" SelectionChanged="PlaylistList_SelectionChanged">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel Margin="6,2">
-                                    <Grid Width="36" Height="36" Margin="0,0,8,0" DockPanel.Dock="Left" Background="{StaticResource Bg2}">
-                                        <TextBlock Text="&#xE93F;" FontFamily="{StaticResource IconFont}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Image Source="{Binding CoverTrack.ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill"/>
-                                    </Grid>
-                                    <StackPanel>
-                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding CountText}" Style="{StaticResource MutedText}" Margin="0,1,0,0"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                    <StackPanel Grid.Row="4">
-                        <Button Content="Nova versão disponível" Style="{StaticResource GhostButton}" Click="OpenAppRelease_Click"
-                                Visibility="{Binding Available, Source={x:Static core:AppUpdates.Current}, Converter={StaticResource BoolToVis}}"/>
-                        <TextBlock Text="Fechar a janela mantém a música tocando na bandeja." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="8,8,8,0" FontSize="11.5"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- ============ Conteúdo ============ -->
-            <Grid Grid.Column="1">
+            <Grid Grid.Column="0" Margin="8,0,4,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
+
+                <Border Background="{StaticResource Bg1}" CornerRadius="10" Padding="8">
+                    <StackPanel>
+                        <RadioButton x:Name="NavHome" Style="{StaticResource NavButton}" GroupName="nav" Tag="home" Checked="Nav_Checked" IsChecked="True">
+                            <StackPanel Orientation="Horizontal"><TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE80F;" Width="26"/><TextBlock Text="Início"/></StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavSearch" Style="{StaticResource NavButton}" GroupName="nav" Tag="search" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal"><TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE721;" Width="26"/><TextBlock Text="Buscar"/></StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Background="{StaticResource Bg1}" CornerRadius="10" Margin="0,8,0,0">
+                    <Grid Margin="8,12,8,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Margin="8,0,0,10">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE8F1;" FontSize="16" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Sua biblioteca" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Button HorizontalAlignment="Right" Style="{StaticResource IconButton}" Width="32" Height="32" Content="&#xE710;" ToolTip="Nova playlist" Click="NewPlaylist_Click"/>
+                        </Grid>
+
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="8,0,0,10">
+                            <RadioButton x:Name="LibAll" Style="{StaticResource PillToggle}" GroupName="libfilter" Content="Tudo" IsChecked="True" Checked="LibFilter_Changed"/>
+                            <RadioButton x:Name="LibPl" Style="{StaticResource PillToggle}" GroupName="libfilter" Content="Playlists" Margin="8,0,0,0" Checked="LibFilter_Changed"/>
+                        </StackPanel>
+
+                        <StackPanel x:Name="LibSpecial" Grid.Row="2">
+                            <RadioButton x:Name="NavFav" Style="{StaticResource LibRow}" GroupName="nav" Tag="favorites" Checked="Nav_Checked">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="6" Margin="0,0,12,0">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#6AA8F8" Offset="0"/><GradientStop Color="#2F74D8" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xEB52;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Favoritos" FontSize="14" Foreground="{StaticResource Text}"/>
+                                        <TextBlock x:Name="LibFavCount" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="NavDl" Style="{StaticResource LibRow}" GroupName="nav" Tag="downloads" Checked="Nav_Checked">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="6" Background="{StaticResource Bg3}" Margin="0,0,12,0">
+                                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE896;" FontSize="18" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                        <TextBlock Text="Downloads" FontSize="14" Foreground="{StaticResource Text}"/>
+                                        <TextBlock x:Name="DlBadge" Margin="8,0,0,0" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Visibility="Collapsed"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </RadioButton>
+                        </StackPanel>
+
+                        <ListBox x:Name="PlaylistList" Grid.Row="3" SelectionChanged="PlaylistList_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,2">
+                                        <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="6" Margin="0,0,12,0" Background="{StaticResource Bg3}">
+                                            <Grid>
+                                                <Grid.Clip><RectangleGeometry Rect="0,0,44,44" RadiusX="6" RadiusY="6"/></Grid.Clip>
+                                                <TextBlock Text="&#xE93F;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Image Source="{Binding CoverTrack.ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill"/>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding CountText}" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <StackPanel Grid.Row="4">
+                            <Button Content="Nova versão disponível" Style="{StaticResource GhostButton}" Click="OpenAppRelease_Click"
+                                    Visibility="{Binding Available, Source={x:Static core:AppUpdates.Current}, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Text="Fechar a janela mantém a música tocando na bandeja." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="8,8,8,0" FontSize="11.5"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ============ Conteúdo ============ -->
+            <Border Grid.Column="1" Background="{StaticResource Bg1}" CornerRadius="10" Margin="4,0,8,0" ClipToBounds="True">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Rectangle Grid.RowSpan="2" Height="280" VerticalAlignment="Top" IsHitTestVisible="False">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#383F8CF4" Offset="0"/>
+                            <GradientStop Color="#003F8CF4" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
 
                 <!-- Aviso de instalação de componentes -->
                 <Border x:Name="SetupBanner" Visibility="Collapsed" Background="{StaticResource Bg2}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="28,12">
@@ -99,50 +168,107 @@
                 </Border>
 
                 <Grid Grid.Row="1">
+                    <!-- Início -->
+                    <ScrollViewer x:Name="ViewHome" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                        <StackPanel Margin="28,22,20,28">
+                            <TextBlock x:Name="HomeGreeting" FontSize="30" FontWeight="Bold" Margin="0,0,0,18"/>
+                            <UniformGrid x:Name="HomeShortcuts" Columns="3"/>
+                            <TextBlock x:Name="HomeEmpty" Style="{StaticResource MutedText}" FontSize="13.5" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"
+                                       Text="Ainda não tem nada por aqui. Use Buscar para achar uma música; o que você ouvir aparece neste painel."/>
+                            <StackPanel x:Name="HomeRecentBox" Margin="0,22,0,0">
+                                <TextBlock Text="Tocou recentemente" FontSize="22" FontWeight="Bold"/>
+                                <ItemsControl x:Name="HomeRecent" Margin="-8,10,0,0"
+                                              ItemTemplate="{StaticResource TrackCardTemplate}" ButtonBase.Click="Home_Click">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel x:Name="HomePlaylistsBox" Margin="0,14,0,0">
+                                <TextBlock Text="Suas playlists" FontSize="22" FontWeight="Bold"/>
+                                <ItemsControl x:Name="HomePlaylists" Margin="-8,10,0,0"
+                                              ItemTemplate="{StaticResource PlaylistCardTemplate}" ButtonBase.Click="Home_Click">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
                     <!-- Buscar -->
                     <Grid x:Name="ViewSearch" Margin="28,22,20,0">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBox x:Name="SearchBox" FontSize="15" MinHeight="44" KeyDown="SearchBox_KeyDown" ToolTip="Digite um nome ou cole um link de vídeo/playlist do YouTube"/>
-                            <Button Grid.Column="1" Content="Buscar" Style="{StaticResource PrimaryButton}" Height="44" Padding="26,0" Margin="12,0,8,0" Click="Search_Click"/>
+                            <TextBox x:Name="SearchBox" Style="{StaticResource SearchTextBox}" FontSize="15" MinHeight="46" KeyDown="SearchBox_KeyDown" ToolTip="Digite um nome ou cole um link de vídeo/playlist do YouTube"/>
+                            <Button Grid.Column="1" Content="Buscar" Style="{StaticResource PrimaryButton}" Height="46" Padding="28,0" Margin="12,0,8,0" Click="Search_Click"/>
                         </Grid>
                         <DockPanel Grid.Row="1" Margin="4,12,0,8" Height="30">
                             <Button x:Name="BackToResultsBtn" DockPanel.Dock="Left" Content="Voltar" Style="{StaticResource GhostButton}" Height="28" Margin="0,0,10,0" Visibility="Collapsed" Click="BackToResults_Click"/>
                             <Button x:Name="ImportBtn" DockPanel.Dock="Right" Content="Salvar como playlist" Style="{StaticResource GhostButton}" Height="28" Margin="10,0,0,0" Visibility="Collapsed" Click="Import_Click"/>
                             <TextBlock x:Name="SearchStatus" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Busque músicas, artistas ou cole um link do YouTube."/>
                         </DockPanel>
-                        <ListBox x:Name="ResultsList" Grid.Row="2" MouseDoubleClick="List_DoubleClick" ButtonBase.Click="Row_Click">
-                            <ListBox.Resources>
-                                <DataTemplate DataType="{x:Type core:Track}">
-                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TrackTemplate}"/>
-                                </DataTemplate>
-                                <DataTemplate DataType="{x:Type core:YouTubePlaylist}">
-                                    <DockPanel Height="48">
-                                        <Grid DockPanel.Dock="Left" Width="60" Height="42" Margin="0,0,8,0" Background="{StaticResource Bg2}">
-                                            <TextBlock Text="&#xE93F;" FontFamily="{StaticResource IconFont}" FontSize="22" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                            <Image Source="{Binding ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill"/>
-                                        </Grid>
-                                        <Button DockPanel.Dock="Right" Content="Abrir" Tag="openPlaylist" Style="{StaticResource GhostButton}" Height="28" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.Resources>
-                        </ListBox>
+                        <ScrollViewer x:Name="SearchScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,8,24">
+                                <StackPanel x:Name="TopResultBox" Visibility="Collapsed" Margin="0,4,0,10">
+                                    <TextBlock Text="Melhor resultado" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <Grid x:Name="TopResultGrid" Width="420" HorizontalAlignment="Left">
+                                        <Button Style="{StaticResource TopResultCard}" Click="TopResult_Click">
+                                            <StackPanel>
+                                                <Border Width="96" Height="96" CornerRadius="8" Background="{StaticResource Bg3}" HorizontalAlignment="Left">
+                                                    <Image Source="{Binding ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill">
+                                                        <Image.Clip><RectangleGeometry Rect="0,0,96,96" RadiusX="8" RadiusY="8"/></Image.Clip>
+                                                    </Image>
+                                                </Border>
+                                                <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,16,0,0"/>
+                                                <TextBlock Text="{Binding Channel}" Style="{StaticResource MutedText}" FontSize="13" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource FabButton}" Opacity="1" Content="&#xE768;" ToolTip="Tocar" Click="TopResult_Click"
+                                                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,18"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel x:Name="SearchPlBox" Visibility="Collapsed" Margin="0,8,0,0">
+                                    <TextBlock Text="Playlists" FontSize="22" FontWeight="Bold"/>
+                                    <ItemsControl x:Name="SearchPlaylists" Margin="-8,10,0,0"
+                                                  ItemTemplate="{StaticResource YtPlaylistCardTemplate}" ButtonBase.Click="SearchPl_Click">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <TextBlock x:Name="SearchSongsTitle" Text="Músicas" FontSize="22" FontWeight="Bold" Margin="0,8,0,8" Visibility="Collapsed"/>
+                                <ListBox x:Name="ResultsList" ItemTemplate="{StaticResource TrackTemplate}" MouseDoubleClick="List_DoubleClick" ButtonBase.Click="Row_Click">
+                                    <ListBox.Template>
+                                        <ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate>
+                                    </ListBox.Template>
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                </ListBox>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Grid>
 
                     <!-- Favoritos -->
                     <Grid x:Name="ViewFav" Margin="28,26,20,0" Visibility="Collapsed">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <StackPanel Margin="0,0,0,14">
-                            <TextBlock Text="Favoritos" FontSize="30" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="FavCount" Style="{StaticResource MutedText}" Margin="2,4,0,12"/>
+                            <DockPanel Margin="0,0,0,18">
+                                <Border DockPanel.Dock="Left" Width="150" Height="150" CornerRadius="8" Margin="0,0,22,0">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#6AA8F8" Offset="0"/><GradientStop Color="#2F74D8" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <TextBlock Text="&#xEB52;" FontFamily="{StaticResource IconFont}" FontSize="64" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Bottom">
+                                    <TextBlock Text="Lista" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Favoritos" FontSize="52" FontWeight="Bold" Margin="0,2,0,6"/>
+                                    <TextBlock x:Name="FavCount" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                            </DockPanel>
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="Reproduzir" Style="{StaticResource PrimaryButton}" Click="FavPlay_Click"/>
-                                <Button Content="Aleatório" Style="{StaticResource GhostButton}" Margin="10,0,0,0" Click="FavShuffle_Click"/>
+                                <Button Style="{StaticResource PlayFab}" Content="&#xE768;" ToolTip="Reproduzir" Click="FavPlay_Click"/>
+                                <Button Style="{StaticResource IconButton}" Content="&#xE8B1;" ToolTip="Aleatório" Width="44" Height="44" FontSize="18" Margin="14,0,0,0" Click="FavShuffle_Click"/>
                             </StackPanel>
                         </StackPanel>
                         <ListBox x:Name="FavList" Grid.Row="1" ItemTemplate="{StaticResource TrackTemplate}"
@@ -154,20 +280,25 @@
                     <Grid x:Name="ViewPlaylist" Margin="28,26,20,0" Visibility="Collapsed">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <StackPanel Margin="0,0,0,14">
-                            <DockPanel>
-                                <Grid x:Name="PlCover" DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,12,8" Background="{StaticResource Bg2}">
-                                    <TextBlock Text="&#xE93F;" FontFamily="{StaticResource IconFont}" FontSize="26" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                    <Image Source="{Binding CoverTrack.ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill"/>
-                                </Grid>
-                                <TextBlock x:Name="PlName" FontSize="30" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            <DockPanel Margin="0,0,0,18">
+                                <Border DockPanel.Dock="Left" Width="150" Height="150" CornerRadius="8" Margin="0,0,22,0" Background="{StaticResource Bg3}">
+                                    <Grid x:Name="PlCover">
+                                        <Grid.Clip><RectangleGeometry Rect="0,0,150,150" RadiusX="8" RadiusY="8"/></Grid.Clip>
+                                        <TextBlock Text="&#xE93F;" FontFamily="{StaticResource IconFont}" FontSize="56" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Image Source="{Binding CoverTrack.ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill"/>
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Bottom">
+                                    <TextBlock Text="Playlist" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="PlName" FontSize="48" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,2,0,6"/>
+                                    <TextBlock x:Name="PlCount" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
                             </DockPanel>
-                            <TextBlock x:Name="PlCount" Style="{StaticResource MutedText}" Margin="2,4,0,12"/>
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="Reproduzir" Style="{StaticResource PrimaryButton}" Click="PlPlay_Click"/>
-                                <Button Content="Aleatório" Style="{StaticResource GhostButton}" Margin="10,0,0,0" Click="PlShuffle_Click"/>
-                                <Button Content="Baixar tudo" Style="{StaticResource GhostButton}" Margin="10,0,0,0" Click="PlDownload_Click"/>
-                                <Button Content="Renomear" Style="{StaticResource GhostButton}" Margin="10,0,0,0" Click="PlRename_Click"/>
-                                <Button Content="Excluir" Style="{StaticResource GhostButton}" Margin="10,0,0,0" Click="PlDelete_Click"/>
+                                <Button Style="{StaticResource PlayFab}" Content="&#xE768;" ToolTip="Reproduzir" Click="PlPlay_Click"/>
+                                <Button Style="{StaticResource IconButton}" Content="&#xE8B1;" ToolTip="Aleatório" Width="44" Height="44" FontSize="18" Margin="14,0,0,0" Click="PlShuffle_Click"/>
+                                <Button Style="{StaticResource IconButton}" Content="&#xE896;" ToolTip="Baixar tudo" Width="44" Height="44" FontSize="18" Margin="4,0,0,0" Click="PlDownload_Click"/>
+                                <Button Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="Mais opções" Width="44" Height="44" FontSize="18" Margin="4,0,0,0" Click="PlMore_Click"/>
                             </StackPanel>
                         </StackPanel>
                         <ListBox x:Name="PlList" Grid.Row="1" ItemTemplate="{StaticResource TrackTemplate}"
@@ -236,20 +367,15 @@
                                     <Button Content="Abrir nova versão" Style="{StaticResource GhostButton}" Click="OpenAppRelease_Click" Margin="10,0,0,0" Visibility="{Binding Available, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
                             </StackPanel>
-                            <TextBlock Text="Sobre o Onda" FontWeight="SemiBold" Margin="0,22,0,6"/>
-                            <TextBlock Style="{StaticResource MutedText}">
-                                Ícone por <Hyperlink NavigateUri="https://icons8.com" RequestNavigate="IconCredit_Navigate" Foreground="{StaticResource Accent}">Icons8</Hyperlink>
-                            </TextBlock>
-
-                            <TextBlock Text="Teclas de mídia do teclado (play/pause, próxima, anterior) funcionam mesmo com a janela fechada." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,26,0,0"/>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
             </Grid>
+            </Border>
         </Grid>
 
         <!-- ============ Barra do player ============ -->
-        <Border Grid.Row="1" Background="{StaticResource Bg1}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+        <Border Grid.Row="2" Background="Transparent">
             <Grid Margin="18,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MinWidth="220"/>
@@ -291,7 +417,7 @@
                 </StackPanel>
             </Grid>
         </Border>
-        <Border x:Name="Toast" Grid.RowSpan="2" Panel.ZIndex="20" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,112"
+        <Border x:Name="Toast" Grid.RowSpan="3" Panel.ZIndex="20" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,104"
                 Background="#EE202B37" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="18" Padding="18,9" Visibility="Collapsed" IsHitTestVisible="False">
             <TextBlock x:Name="ToastText" FontSize="13"/>
         </Border>

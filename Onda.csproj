@@ -9,7 +9,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>Onda</AssemblyName>
     <RootNamespace>Onda</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <GitHubRepository Condition="'$(GitHubRepository)' == ''">buenomarcoslima/Onda-Music</GitHubRepository>
     <ApplicationIcon>Resources\onda.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -30,3 +30,4 @@
   </ItemGroup>
 
 </Project>
+

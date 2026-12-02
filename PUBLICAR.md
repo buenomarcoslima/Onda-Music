@@ -27,4 +27,3 @@ Falhas de rede não impedem a reprodução. Pré-releases são ignoradas.
 
 O workflow em .github/workflows/release.yml compila no GitHub ao alterar Onda.csproj na branch main. Incremente Version e atualize RELEASE_NOTES.md para cada lançamento. Ele publica o executável e seu SHA-256; versões já publicadas não são substituídas. Também pode ser iniciado manualmente pela aba Actions.
 
-

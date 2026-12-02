@@ -97,6 +97,15 @@ public static class YtDlp
 
     public static async Task<List<Track>> SearchAsync(string query, int count, CancellationToken ct)
     {
+        try
+        {
+            var fast = await YouTubeSearch.TracksAsync(query, count, ct);
+            if (fast.Count > 0) return fast;
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            AppPaths.Log("Busca direta falhou, usando yt-dlp: " + ex.Message);
+        }
         var r = await RunAsync(new[] { "--flat-playlist", "-j", $"ytsearch{count}:{query}" }, ct);
         if (r.ExitCode != 0 && string.IsNullOrWhiteSpace(r.Stdout)) throw new YtDlpException(Friendly(r.Stderr));
         return ParseTracks(r.Stdout, out _);
@@ -104,6 +113,15 @@ public static class YtDlp
 
     public static async Task<List<YouTubePlaylist>> SearchPlaylistsAsync(string query, int count, CancellationToken ct)
     {
+        try
+        {
+            var fast = await YouTubeSearch.PlaylistsAsync(query, count, ct);
+            if (fast.Count > 0) return fast;
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            AppPaths.Log("Busca direta de playlists falhou, usando yt-dlp: " + ex.Message);
+        }
         // O filtro "Playlist" é aplicado pelo próprio YouTube.
         var url = "https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(query)
                   + "&sp=EgIQAw%253D%253D";

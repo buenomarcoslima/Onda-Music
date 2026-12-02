@@ -226,6 +226,7 @@ public sealed class PlayerService : ObservableBase
         if (_current != null) _current.IsCurrent = false;
         Current = t;
         t.IsCurrent = true;
+        Onda.Core.History.Record(t);   // aba Início: "Tocou recentemente"
         Error = null; IsLoading = true; LoadProgress = 0; Position = 0; Duration = t.Duration; IsPlaying = false;
         CloseAudio();
 

@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     }
     // Estado que sobrevive ao fechar/reabrir a janela (a janela é destruída para liberar RAM)
     static readonly ObservableCollection<object> Results = new();
+    static readonly ObservableCollection<YouTubePlaylist> PlaylistResults = new();
     static string _lastQuery = "";
     static string _lastStatus = "Busque músicas, artistas ou cole um link do YouTube.";
     static List<Track>? _importTracks;
@@ -59,6 +60,7 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => Native.DarkTitleBar(this);
 
         ResultsList.ItemsSource = _resultsStatus != null ? _importTracks : Results;
+        SearchPlaylists.ItemsSource = PlaylistResults;
         FavList.ItemsSource = App.Library.Favorites;
         PlaylistList.ItemsSource = App.Library.Playlists;
         JobList.ItemsSource = App.Downloads.Jobs;
@@ -88,6 +90,7 @@ public partial class MainWindow : Window
             App.Setup.PropertyChanged -= OnSetupChanged;
             App.Library.Favorites.CollectionChanged -= OnFavsChanged;
             App.Downloads.Jobs.CollectionChanged -= OnJobsChanged;
+            DisposeHome();
             _tick.Stop(); _toastTimer.Stop();
             _searchCts?.Cancel();
             AppSettings.Current.Save();
@@ -98,7 +101,9 @@ public partial class MainWindow : Window
         UpdateBanner();
         UpdateFavEmpty();
         OnJobsChanged(null, null!);
-        ShowView("search");
+        UpdateSearchSections();
+        InitHome();
+        ShowView("home");
         Loaded += (_, _) => SearchBox.Focus();
     }
 
@@ -106,11 +111,13 @@ public partial class MainWindow : Window
 
     void ShowView(string v)
     {
+        ViewHome.Visibility = v == "home" ? Visibility.Visible : Visibility.Collapsed;
         ViewSearch.Visibility = v == "search" ? Visibility.Visible : Visibility.Collapsed;
         ViewFav.Visibility = v == "favorites" ? Visibility.Visible : Visibility.Collapsed;
         ViewPlaylist.Visibility = v == "playlist" ? Visibility.Visible : Visibility.Collapsed;
         ViewDl.Visibility = v == "downloads" ? Visibility.Visible : Visibility.Collapsed;
         ViewSet.Visibility = v == "settings" ? Visibility.Visible : Visibility.Collapsed;
+        if (v == "home") RefreshHome();
         if (v == "favorites") UpdateFavEmpty();
         if (v == "settings") LoadSettingsUi();
     }
@@ -129,7 +136,7 @@ public partial class MainWindow : Window
         if (!_ready || _navBusy) return;
         if (PlaylistList.SelectedItem is not Playlist pl) return;
         _navBusy = true;
-        NavSearch.IsChecked = false; NavFav.IsChecked = false; NavDl.IsChecked = false; NavSet.IsChecked = false;
+        NavHome.IsChecked = false; NavSearch.IsChecked = false; NavFav.IsChecked = false; NavDl.IsChecked = false; NavSet.IsChecked = false;
         _navBusy = false;
         SelectPlaylist(pl);
     }
@@ -191,6 +198,8 @@ public partial class MainWindow : Window
         ImportBtn.Visibility = Visibility.Collapsed;
         _importTracks = null;
         Results.Clear();
+        PlaylistResults.Clear();
+        UpdateSearchSections();
         try
         {
             List<Track> tracks;
@@ -223,13 +232,14 @@ public partial class MainWindow : Window
             }
 
             cts.Token.ThrowIfCancellationRequested();
-            foreach (var playlist in playlists) Results.Add(playlist);
+            foreach (var playlist in playlists) PlaylistResults.Add(playlist);
             foreach (var t in tracks) Results.Add(App.Library.Canon(t));
             SetStatus(playlistsFailed
                 ? $"{tracks.Count} faixa(s) · Não foi possível buscar playlists."
-                : Results.Count == 0 ? "Nada encontrado. Tente outros termos."
+                : Results.Count == 0 && PlaylistResults.Count == 0 ? "Nada encontrado. Tente outros termos."
                 : $"{tracks.Count} faixa(s) · {playlists.Count} playlist(s)");
-            if (Results.Count > 0) ResultsList.ScrollIntoView(Results[0]);
+            UpdateSearchSections();
+            SearchScroll.ScrollToTop();
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
@@ -246,7 +256,7 @@ public partial class MainWindow : Window
         _searchCts?.Cancel();
         using var cts = new CancellationTokenSource();
         _searchCts = cts;
-        var resultsStatus = $"{Results.OfType<Track>().Count()} faixa(s) · {Results.OfType<YouTubePlaylist>().Count()} playlist(s)";
+        var resultsStatus = $"{Results.OfType<Track>().Count()} faixa(s) · {PlaylistResults.Count} playlist(s)";
         SetStatus("Abrindo playlist…");
         try
         {
@@ -261,7 +271,8 @@ public partial class MainWindow : Window
             _importTitle = resolved.PlaylistTitle ?? playlist.Title;
             _resultsStatus = resultsStatus;
             ResultsList.ItemsSource = _importTracks;
-            ResultsList.ScrollIntoView(_importTracks[0]);
+            UpdateSearchSections();
+            SearchScroll.ScrollToTop();
             ImportBtn.Visibility = Visibility.Visible;
             BackToResultsBtn.Visibility = Visibility.Visible;
             SetStatus($"{_importTitle} · {_importTracks.Count} faixa(s)");
@@ -285,6 +296,8 @@ public partial class MainWindow : Window
         _importTracks = null;
         ImportBtn.Visibility = Visibility.Collapsed;
         BackToResultsBtn.Visibility = Visibility.Collapsed;
+        UpdateSearchSections();
+        SearchScroll.ScrollToTop();
     }
 
     void SetStatus(string s) { _lastStatus = s; SearchStatus.Text = s; }
@@ -349,13 +362,16 @@ public partial class MainWindow : Window
     void ShowMore(Button anchor, Track t, ListBox lb)
     {
         var cm = new ContextMenu { PlacementTarget = anchor, Placement = PlacementMode.Bottom };
-        MenuItem Item(string header, Action a) { var m = new MenuItem { Header = header }; m.Click += (_, _) => a(); cm.Items.Add(m); return m; }
-        Item("Tocar agora", () => PlayFrom(lb, t));
-        Item("Adicionar à playlist…", () => AddToPlaylistFlow(t));
-        Item("Baixar…", () => OpenDownload(new[] { t }));
-        Item("Copiar link", () => { try { Clipboard.SetText(t.Url); ShowToast("Link copiado"); } catch { } });
+        void Item(string glyph, string header, Action a) { var m = new MenuItem { Header = header, Icon = glyph }; m.Click += (_, _) => a(); cm.Items.Add(m); }
+        Item("\uE768", "Tocar agora", () => PlayFrom(lb, t));
+        Item("\uE710", "Adicionar à playlist…", () => AddToPlaylistFlow(t));
+        Item("\uE896", "Baixar…", () => OpenDownload(new[] { t }));
+        Item("\uE8C8", "Copiar link", () => { try { Clipboard.SetText(t.Url); ShowToast("Link copiado"); } catch { } });
         if (ReferenceEquals(lb, PlList) && _curPl != null)
-            Item("Remover desta playlist", () => App.Library.RemoveFromPlaylist(_curPl, t));
+        {
+            cm.Items.Add(new Separator());
+            Item("\uE74D", "Remover desta playlist", () => App.Library.RemoveFromPlaylist(_curPl, t));
+        }
         cm.IsOpen = true;
     }
 
@@ -389,6 +405,7 @@ public partial class MainWindow : Window
     {
         int n = App.Library.Favorites.Count;
         FavCount.Text = n == 1 ? "1 faixa" : n + " faixas";
+        LibFavCount.Text = FavCount.Text;
         FavEmpty.Visibility = n == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -426,7 +443,7 @@ public partial class MainWindow : Window
         _curPl = null;
         PlList.ItemsSource = null;
         App.Library.DeletePlaylist(pl);
-        NavSearch.IsChecked = true;
+        NavHome.IsChecked = true;
     }
 
     // ======================================================== Downloads
