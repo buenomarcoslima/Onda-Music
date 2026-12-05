@@ -1,11 +1,11 @@
-name: Publicar Onda para Windows
+name: Publicar Onda (Windows e Android)
+
+# Cria uma Release ao enviar uma tag vX.Y.Z, por exemplo:
+#   git tag v2.0.0 && git push origin v2.0.0
+# Antes, atualize RELEASE_NOTES.md (o título deve citar a versão) e, se preciso, MIN_VERSION.txt.
 on:
   push:
-    branches: [main]
-    paths:
-      - windows/Onda.csproj
-      - .github/workflows/release.yml
-  workflow_dispatch:
+    tags: ['v*.*.*']
 
 permissions:
   contents: write
@@ -15,7 +15,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  versao:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar tag, notas e versão mínima
+        id: v
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v([0-9]+)\.([0-9]{1,2})\.([0-9]{1,2})$ ]]; then
+            echo "::error::Tag inválida: $tag (use vX.Y.Z, com Y e Z até 99)"; exit 1
+          fi
+          version="${tag#v}"
+          if ! head -n 5 RELEASE_NOTES.md | grep -qF "$version"; then
+            echo "::error::RELEASE_NOTES.md não cita a versão $version no início. Atualize as notas antes de criar a tag."; exit 1
+          fi
+          min="$(tr -d ' \r\n' < MIN_VERSION.txt)"
+          if [[ ! "$min" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::MIN_VERSION.txt deve conter uma versão X.Y.Z"; exit 1
+          fi
+          if [ "$(printf '%s\n%s\n' "$min" "$version" | sort -V | tail -n1)" != "$version" ]; then
+            echo "::error::A versão mínima ($min) não pode ser maior que a versão publicada ($version)"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: versao
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,23 +52,87 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Compilar executável independente
         shell: pwsh
-        run: dotnet publish windows/Onda.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist
-      - name: Publicar versão
-        shell: pwsh
+        run: dotnet publish windows/Onda.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=${{ needs.versao.outputs.version }} -o dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onda-exe
+          path: dist/Onda.exe
+          if-no-files-found: error
+
+  android:
+    needs: versao
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Preparar chave de assinatura
+        shell: bash
+        env:
+          ONDA_KEYSTORE_BASE64: ${{ secrets.ONDA_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ONDA_KEYSTORE_BASE64" ]; then
+            echo "::error::Segredo ONDA_KEYSTORE_BASE64 não configurado. Veja PUBLICAR.md."; exit 1
+          fi
+          echo "$ONDA_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/onda-release.jks"
+      - name: Compilar APK assinado
+        working-directory: android
+        env:
+          ONDA_REQUIRE_RELEASE_KEY: 'true'
+          ONDA_KEYSTORE_FILE: ${{ runner.temp }}/onda-release.jks
+          ONDA_KEYSTORE_PASSWORD: ${{ secrets.ONDA_KEYSTORE_PASSWORD }}
+          ONDA_KEY_ALIAS: ${{ secrets.ONDA_KEY_ALIAS }}
+          ONDA_KEY_PASSWORD: ${{ secrets.ONDA_KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon -PondaVersion=${{ needs.versao.outputs.version }}
+      - name: Conferir assinatura e renomear
+        shell: bash
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)apksigner"
+          "$apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+          mkdir -p out && cp android/app/build/outputs/apk/release/app-release.apk out/Onda.apk
+          rm -f "$RUNNER_TEMP/onda-release.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onda-apk
+          path: out/Onda.apk
+          if-no-files-found: error
+
+  publicar:
+    needs: [versao, windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Gerar SHA256SUMS.txt e update.json
+        shell: bash
+        env:
+          VERSION: ${{ needs.versao.outputs.version }}
+        run: |
+          cd dist
+          sha256sum Onda.exe Onda.apk > SHA256SUMS.txt
+          jq -n --arg version "$VERSION" \
+                --arg minVersion "$(tr -d ' \r\n' < ../MIN_VERSION.txt)" \
+                --rawfile notes ../RELEASE_NOTES.md \
+                '{version: $version, minVersion: $minVersion, notes: $notes}' > update.json
+          cat SHA256SUMS.txt update.json
+      - name: Publicar Release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.versao.outputs.version }}
         run: |
-          [xml]$project = Get-Content windows/Onda.csproj
-          $version = [string]$project.Project.PropertyGroup.Version
-          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Versão inválida' }
-          $tag = "v$version"
-          gh release view $tag --json tagName 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            Write-Output 'Esta versão já foi publicada. Incremente Version para uma nova release.'
-            exit 0
-          }
-          $hash = (Get-FileHash dist/Onda.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  Onda.exe" | Set-Content dist/SHA256SUMS.txt -Encoding utf8
-          gh release create $tag dist/Onda.exe dist/SHA256SUMS.txt --target $env:GITHUB_SHA --title "Onda Music $version" --notes-file RELEASE_NOTES.md --latest
-          if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar release' }
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::A Release v$VERSION já existe. Crie uma tag nova."; exit 1
+          fi
+          gh release create "v$VERSION" dist/Onda.exe dist/Onda.apk dist/SHA256SUMS.txt dist/update.json \
+            --verify-tag --title "Onda Music $VERSION" --notes-file RELEASE_NOTES.md --latest

@@ -1,8 +1,34 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// ---------- Versão ----------
+// Na Release, o workflow passa a tag (vX.Y.Z) com -PondaVersion=X.Y.Z. Sem isso, vale a versão abaixo.
+val ondaVersion: String = (findProperty("ondaVersion") as String?)?.trim()?.removePrefix("v") ?: "2.0.0"
+val versionParts = Regex("""^(\d+)\.(\d+)\.(\d+)$""").matchEntire(ondaVersion)?.groupValues?.drop(1)?.map { it.toInt() }
+    ?: throw GradleException("Versão inválida: '$ondaVersion'. Use o formato X.Y.Z.")
+if (versionParts[1] > 99 || versionParts[2] > 99) throw GradleException("Use no máximo 99 em Y e Z da versão X.Y.Z.")
+// versionCode cresce junto com a versão: 2.0.0 -> 20000, 2.1.3 -> 20103.
+val ondaVersionCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
+
+// ---------- Assinatura fixa ----------
+// GitHub Actions: variáveis ONDA_KEYSTORE_FILE, ONDA_KEYSTORE_PASSWORD, ONDA_KEY_ALIAS e ONDA_KEY_PASSWORD.
+// No PC: arquivo android/keystore.properties (fora do Git) com storeFile, storePassword, keyAlias e keyPassword.
+// Sem nenhum dos dois, assina com a chave de debug (só para testes locais).
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(env: String, prop: String): String? =
+    System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(prop)?.takeIf { it.isNotBlank() }
+val releaseStoreFile = signingValue("ONDA_KEYSTORE_FILE", "storeFile")
+val requireReleaseKey = System.getenv("ONDA_REQUIRE_RELEASE_KEY") == "true"
+if (requireReleaseKey && releaseStoreFile == null)
+    throw GradleException("A chave de assinatura fixa é obrigatória aqui (ONDA_KEYSTORE_FILE não definido).")
 
 android {
     namespace = "com.onda.player"
@@ -12,15 +38,25 @@ android {
         applicationId = "com.onda.player"
         minSdk = 29
         targetSdk = 34
-        versionCode = 2
-        versionName = "2.0.0"
+        versionCode = ondaVersionCode
+        versionName = ondaVersion
+    }
+
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = signingValue("ONDA_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = signingValue("ONDA_KEY_ALIAS", "keyAlias")
+                keyPassword = signingValue("ONDA_KEY_PASSWORD", "keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Assina com a chave de debug para poder instalar direto (uso pessoal).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

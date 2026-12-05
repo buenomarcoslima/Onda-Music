@@ -12,7 +12,9 @@ Os arquivos ficam na [versão mais recente](https://github.com/buenomarcoslima/O
   A primeira execução precisa de internet para preparar os componentes de áudio
   (yt-dlp, Deno e FFmpeg). Configurações, playlists e cache ficam em `%LOCALAPPDATA%\Onda`.
   Fechar a janela mantém a reprodução na bandeja; use **Sair** para encerrar.
-- **Android:** o APK é gerado pelo GitHub Actions (veja [android/LEIA-ME.md](android/LEIA-ME.md)).
+- **Android (celular, tablet e TV):** baixe `Onda.apk` e instale (permita "instalar apps desconhecidos").
+  Detalhes em [android/LEIA-ME.md](android/LEIA-ME.md).
+- `SHA256SUMS.txt` traz o SHA-256 dos dois arquivos, para conferir o download.
 
 ## Estrutura do repositório
 
