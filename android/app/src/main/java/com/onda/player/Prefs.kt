@@ -22,4 +22,22 @@ object Prefs {
     var cacheMb: Int
         get() = sp.getInt("cacheMb", 500)
         set(v) { sp.edit().putInt("cacheMb", v).apply() }
+
+    // --- Atualização do Onda
+    var lastAppCheck: Long
+        get() = sp.getLong("lastAppCheck", 0L)
+        set(v) { sp.edit().putLong("lastAppCheck", v).apply() }
+
+    /** Última versão nova encontrada (JSON), para valer também sem internet. */
+    var knownUpdate: String?
+        get() = sp.getString("knownUpdate", null)
+        set(v) { sp.edit().putString("knownUpdate", v).apply() }
+
+    var snoozedVersion: String?
+        get() = sp.getString("snoozedVersion", null)
+        set(v) { sp.edit().putString("snoozedVersion", v).apply() }
+
+    var snoozedUntil: Long
+        get() = sp.getLong("snoozedUntil", 0L)
+        set(v) { sp.edit().putLong("snoozedUntil", v).apply() }
 }

@@ -10,7 +10,12 @@ O workflow `.github/workflows/release.yml` compila o `Onda.exe` e o `Onda.apk` e
 | `SHA256SUMS.txt` | SHA-256 dos dois arquivos acima |
 | `update.json` | `version`, `minVersion` e `notes` (lido pela atualização automática) |
 
-O repositório padrão das atualizações é `buenomarcoslima/Onda-Music`, configurado em `windows/Onda.csproj`.
+O repositório padrão das atualizações é `buenomarcoslima/Onda-Music`, configurado em `windows/Onda.csproj`
+(PC) e em `android/app/src/main/java/com/onda/player/Updater.kt` (Android).
+
+Os apps consultam a Release *latest* (rascunhos e pré-versões são ignorados), leem `update.json` e
+só instalam o arquivo novo se o SHA-256 bater com o `SHA256SUMS.txt`. Por isso os quatro arquivos
+precisam estar sempre juntos na Release, com esses nomes.
 Não coloque tokens ou credenciais no executável nem no APK.
 
 ## Passo a passo de cada versão

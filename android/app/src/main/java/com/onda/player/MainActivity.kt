@@ -91,6 +91,8 @@ private fun Root() {
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
+    // Atualização: em segundo plano, no máximo uma consulta a cada 24 h, sem travar a abertura.
+    LaunchedEffect(Unit) { delay(1500); Updater.startupCheck(ctx) }
 
     // Botão voltar: fecha "Tocando agora", sai de listas abertas e por fim volta ao Início.
     BackHandler(enabled = Nav.showNow) { Nav.showNow = false }
@@ -105,6 +107,7 @@ private fun Root() {
         if (form == Form.Phone) PhoneLayout() else WideLayout(form)
         if (Nav.showNow && Player.current != null) NowPlaying(onClose = { Nav.showNow = false })
         else if (Nav.showNow) Nav.showNow = false
+        if (Updater.showDialog) UpdateDialog()
     }
 }
 

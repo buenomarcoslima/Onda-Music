@@ -23,12 +23,7 @@ public partial class MainWindow : Window
 {
     async void CheckAppUpdate_Click(object sender, RoutedEventArgs e) => await AppUpdates.Current.CheckAsync();
 
-    void OpenAppRelease_Click(object sender, RoutedEventArgs e)
-    {
-        if (AppUpdates.Current.ReleaseUrl is not string url) return;
-        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-        catch (Exception ex) { ShowToast("Não foi possível abrir a página: " + ex.Message); }
-    }
+    void OpenAppRelease_Click(object sender, RoutedEventArgs e) => UpdateDialog.Show(this);
 
     void IconCredit_Navigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
     {

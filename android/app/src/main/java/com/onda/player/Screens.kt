@@ -545,6 +545,9 @@ fun SettingsScreen() {
                 Modifier.padding(top = 4.dp))
 
             Spacer(Modifier.height(28.dp))
+            UpdateSettingsSection()
+
+            Spacer(Modifier.height(28.dp))
             Text("Sobre o Onda", fontWeight = FontWeight.SemiBold, color = Pal.TextC)
             MutedText("Player de música online sem conta, com favoritos e playlists guardados só no seu celular. " +
                 "A música continua tocando com a tela desligada, e há controles na notificação e na tela de bloqueio.",

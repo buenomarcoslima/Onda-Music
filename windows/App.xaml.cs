@@ -39,6 +39,7 @@ public partial class App : Application
     static MainWindow? _main;
     static bool _exiting;
     static CancellationTokenSource? _setupCts;
+    static bool _updatePending;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -87,7 +88,8 @@ public partial class App : Application
         });
 
         if (!e.Args.Contains("--minimized")) ShowMain();
-        _ = AppUpdates.Current.CheckAsync();
+        AppUpdates.Current.PromptRequested += () => { _updatePending = true; if (_main != null) ShowUpdateDialog(); };
+        _ = AppUpdates.Current.StartupCheckAsync();
         Native.ScheduleTrim(4000);
     }
 
@@ -147,6 +149,17 @@ public partial class App : Application
         }
         _main.Activate();
         _main.Topmost = true; _main.Topmost = false;
+        if (_updatePending) ShowUpdateDialog();
+    }
+
+    /// <summary>Mostra o diálogo de atualização sobre a janela principal (sem travar a abertura).</summary>
+    public static void ShowUpdateDialog()
+    {
+        _updatePending = false;
+        Current?.Dispatcher.InvokeAsync(() =>
+        {
+            if (_main != null && AppUpdates.Current.Available) UpdateDialog.Show(_main);
+        }, DispatcherPriority.ApplicationIdle);
     }
 
     public static void ApplyOverlay()

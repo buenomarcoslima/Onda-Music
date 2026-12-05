@@ -9,9 +9,9 @@ namespace Onda;
 /// <summary>Pequenos diálogos escuros (nome de playlist, escolher playlist).</summary>
 static class Dialogs
 {
-    static Brush R(string key) => (Brush)Application.Current.FindResource(key);
+    internal static Brush R(string key) => (Brush)Application.Current.FindResource(key);
 
-    static Window Make(Window owner, string title, double width)
+    internal static Window Make(Window owner, string title, double width)
     {
         var w = new Window
         {

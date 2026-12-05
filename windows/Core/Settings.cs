@@ -32,6 +32,12 @@ public sealed class AppSettings
     public string CookiesBrowser { get; set; } = "none";      // none | firefox | chrome | edge | brave
     public DateTime LastUpdateCheckUtc { get; set; } = DateTime.MinValue;
 
+    // --- Atualização do Onda
+    public DateTime LastAppCheckUtc { get; set; } = DateTime.MinValue;
+    public UpdateInfo? KnownUpdate { get; set; }             // última versão nova encontrada (vale sem internet)
+    public string SnoozedVersion { get; set; } = "";         // "Depois": versão adiada...
+    public DateTime SnoozedUntilUtc { get; set; } = DateTime.MinValue;   // ...e até quando
+
     // --- Últimas escolhas de download
     public bool DlVideo { get; set; }
     public string DlAudioFormat { get; set; } = "original";

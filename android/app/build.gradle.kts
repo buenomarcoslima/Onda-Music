@@ -104,4 +104,7 @@ dependencies {
 
     // Extrator da fonte de áudio (o mesmo do NewPipe) — substitui yt-dlp + Deno + FFmpeg do PC
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
+
+    // Só para os testes (não entra no APK)
+    testImplementation("junit:junit:4.13.2")
 }

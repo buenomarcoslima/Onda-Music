@@ -363,8 +363,8 @@
                                 <TextBlock Text="{Binding VersionText}" FontWeight="SemiBold"/>
                                 <TextBlock Text="{Binding Status}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,8"/>
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Content="Verificar atualização do Onda" Style="{StaticResource GhostButton}" Click="CheckAppUpdate_Click" IsEnabled="{x:Static core:AppUpdates.IsConfigured}"/>
-                                    <Button Content="Abrir nova versão" Style="{StaticResource GhostButton}" Click="OpenAppRelease_Click" Margin="10,0,0,0" Visibility="{Binding Available, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Content="Verificar atualizações" Style="{StaticResource GhostButton}" Click="CheckAppUpdate_Click" IsEnabled="{x:Static core:AppUpdates.IsConfigured}"/>
+                                    <Button Content="Atualizar" Style="{StaticResource PrimaryButton}" Click="OpenAppRelease_Click" Margin="10,0,0,0" Visibility="{Binding Available, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
                             </StackPanel>
                         </StackPanel>

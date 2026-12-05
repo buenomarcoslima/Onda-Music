@@ -18,6 +18,25 @@ Sem a bolinha flutuante e sem as funções de PC (bandeja, teclas de mídia, ini
   também dá para **compartilhar um link de vídeo do celular** para a TV, se ela suportar.
 - Compila, mas ainda não foi testado em aparelho real (celular, tablet ou TV).
 
+## Atualização automática (celular, tablet e TV)
+- Ao abrir, o Onda consulta em segundo plano a versão mais recente (no máximo uma vez a cada 24 h;
+  sem internet, não mostra nada nem atrapalha).
+- Se houver versão nova, aparece um aviso com as novidades e os botões **Atualizar agora** e **Depois**.
+  "Depois" (ou o botão voltar) adia por 24 h ou até sair outra versão. Abaixo da versão mínima publicada,
+  não há "Depois".
+- **Atualizar agora** baixa o `Onda.apk` para o cache do app, confere o SHA-256 com o `SHA256SUMS.txt`
+  da versão e abre o **instalador do Android**.
+- **Não dá para atualizar 100% sozinho:** o Android sempre mostra a tela de instalação e a pessoa precisa
+  confirmar. Isso é uma regra do sistema para apps fora da Play Store.
+- **Na primeira vez**, o Android pede para permitir que o Onda "instale apps desconhecidos". O aviso tem o botão
+  **Abrir configurações**: ative "Permitir desta fonte", volte e escolha **Atualizar agora** de novo
+  (o arquivo já baixado é reaproveitado). Em algumas TVs essa opção fica em Configurações → Apps → Segurança
+  ou em "Fontes desconhecidas".
+- **Na TV**, o botão Atualizar agora já vem com o foco: basta apertar OK no controle remoto.
+- Em **Ajustes**: versão atual, **Verificar atualizações** e, se houver, **Atualizar**.
+- Favoritos, playlists e histórico ficam guardados: a atualização instala por cima.
+  A exceção é a primeira instalação com a chave fixa (veja `PUBLICAR.md`), que exige desinstalar uma vez.
+
 ## Como gerar o APK
 
 ### Opção A — sem instalar nada (GitHub Actions)

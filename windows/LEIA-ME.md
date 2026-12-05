@@ -53,8 +53,21 @@ Playlists da busca exibem a miniatura fornecida pela fonte de áudio. Playlists 
 a capa da primeira faixa, atualizada ao remover ou mudar essa faixa. Sem imagem disponível,
 permanece um ícone de playlist.
 
-A verificação de novas versões usa buenomarcoslima/Onda-Music como
-repositório público. Consulte `PUBLICAR.md`. Ela avisa e abre a release;
-não instala atualizações automaticamente nem interrompe a reprodução.
+## Atualização automática
+- Ao abrir, o Onda consulta em segundo plano a versão mais recente em buenomarcoslima/Onda-Music
+  (no máximo uma vez a cada 24 h; sem internet, não mostra nada nem atrapalha).
+- Se houver versão nova, aparece um aviso com as novidades e os botões **Atualizar agora** e **Depois**.
+  "Depois" (ou fechar o aviso) adia por 24 h ou até sair outra versão. Se a versão instalada for
+  menor que a versão mínima publicada, o botão "Depois" não aparece.
+- **Atualizar agora** baixa o novo `Onda.exe` para a pasta temporária (`%TEMP%\Onda-update`), confere o SHA-256
+  com o `SHA256SUMS.txt` da versão, fecha o Onda, troca o executável (guardando uma cópia até dar certo)
+  e abre a versão nova. Se a troca falhar, a versão atual é mantida. Registro em `%TEMP%\Onda-update\atualizar-onda.log`.
+- Configurações, playlists e cache em `%LOCALAPPDATA%\Onda` **não são tocados**.
+- Se o Onda estiver numa pasta onde o Windows não deixa gravar (por exemplo `C:\Program Files`),
+  o aviso explica e sugere mover o `Onda.exe` para uma pasta sua, ou baixar pela página da versão.
+- Em **Configurações**: versão atual, **Verificar atualizações** e, se houver, **Atualizar**.
+- O yt-dlp é atualizado à parte, sem depender da versão do Onda: sozinho a cada 3 dias, quando a fonte de áudio
+  muda algo, ou pelo botão **Atualizar yt-dlp** em Configurações.
+- Versões publicadas antes do 2.0.0 não trazem o `SHA256SUMS.txt`; para elas, o aviso só abre a página da versão.
 
 
