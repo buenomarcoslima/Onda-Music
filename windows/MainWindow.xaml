@@ -197,13 +197,13 @@
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBox x:Name="SearchBox" Style="{StaticResource SearchTextBox}" FontSize="15" MinHeight="46" KeyDown="SearchBox_KeyDown" ToolTip="Digite um nome ou cole um link de vídeo/playlist do YouTube"/>
+                            <TextBox x:Name="SearchBox" Style="{StaticResource SearchTextBox}" FontSize="15" MinHeight="46" KeyDown="SearchBox_KeyDown" ToolTip="Digite um nome ou cole um link de vídeo/playlist online"/>
                             <Button Grid.Column="1" Content="Buscar" Style="{StaticResource PrimaryButton}" Height="46" Padding="28,0" Margin="12,0,8,0" Click="Search_Click"/>
                         </Grid>
                         <DockPanel Grid.Row="1" Margin="4,12,0,8" Height="30">
                             <Button x:Name="BackToResultsBtn" DockPanel.Dock="Left" Content="Voltar" Style="{StaticResource GhostButton}" Height="28" Margin="0,0,10,0" Visibility="Collapsed" Click="BackToResults_Click"/>
                             <Button x:Name="ImportBtn" DockPanel.Dock="Right" Content="Salvar como playlist" Style="{StaticResource GhostButton}" Height="28" Margin="10,0,0,0" Visibility="Collapsed" Click="Import_Click"/>
-                            <TextBlock x:Name="SearchStatus" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Busque músicas, artistas ou cole um link do YouTube."/>
+                            <TextBlock x:Name="SearchStatus" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Busque músicas, artistas ou cole um link de vídeo."/>
                         </DockPanel>
                         <ScrollViewer x:Name="SearchScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,0,8,24">
@@ -348,7 +348,7 @@
                             </StackPanel>
 
                             <TextBlock Text="Cookies do navegador (opcional)" FontWeight="SemiBold" Margin="0,26,0,4"/>
-                            <TextBlock Text="Só é necessário se o YouTube pedir verificação ou o vídeo for restrito por idade. Usa a sessão do seu navegador, sem criar conta aqui." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <TextBlock Text="Só é necessário se a fonte de áudio pedir verificação ou o vídeo for restrito por idade. Usa a sessão do seu navegador, sem criar conta aqui." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                             <ComboBox x:Name="SetCookies" Width="220" HorizontalAlignment="Left" SelectionChanged="Setting_Changed"/>
 
                             <TextBlock Text="Componentes" FontWeight="SemiBold" Margin="0,26,0,8"/>

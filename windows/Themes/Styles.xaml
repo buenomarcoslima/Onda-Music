@@ -835,7 +835,7 @@
         </Setter>
     </Style>
 
-    <!-- Cartão de playlist do YouTube (resultados da busca) -->
+    <!-- Cartão de playlist online (resultados da busca) -->
     <DataTemplate x:Key="YtPlaylistCardTemplate">
         <Grid x:Name="Root" Width="164" Margin="0,0,8,0">
             <Button Style="{StaticResource CardButton}" Tag="open">

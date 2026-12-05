@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Onda.Core;
 
-/// <summary>Localiza e instala yt-dlp, Deno (exigido pelo YouTube) e FFmpeg dentro de %LOCALAPPDATA%\Onda\bin.</summary>
+/// <summary>Localiza e instala yt-dlp, Deno (exigido pela fonte de áudio) e FFmpeg dentro de %LOCALAPPDATA%\Onda\bin.</summary>
 public static class Tools
 {
     const string YtDlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe";
@@ -63,7 +63,7 @@ public static class Tools
         if (FindYtDlp() == null)
             steps.Add(("Baixando yt-dlp…", 5, p => DownloadToAsync(YtDlpUrl, YtDlpInBin, p, ct)));
         if (FindDeno() == null)
-            steps.Add(("Baixando Deno (necessário para o YouTube)…", 30, p => DownloadZipAsync(DenoUrl, new[] { "deno.exe" }, p, ct)));
+            steps.Add(("Baixando Deno (necessário para a fonte de áudio)…", 30, p => DownloadZipAsync(DenoUrl, new[] { "deno.exe" }, p, ct)));
         if (FindFfmpeg() == null)
             steps.Add(("Baixando FFmpeg (conversão e qualidade)…", 65, p => DownloadZipAsync(FfmpegUrl, new[] { "ffmpeg.exe", "ffprobe.exe" }, p, ct)));
         if (steps.Count == 0) { report?.Invoke("Pronto", 100); return; }

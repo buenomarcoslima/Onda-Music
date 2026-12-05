@@ -14,7 +14,7 @@ public partial class MainWindow
     /// <summary>Mostra "Melhor resultado", "Playlists" e "Músicas" conforme o que a busca trouxe.</summary>
     void UpdateSearchSections()
     {
-        bool opened = _resultsStatus != null;          // dentro de uma playlist do YouTube: só a lista
+        bool opened = _resultsStatus != null;          // dentro de uma playlist online: só a lista
         var first = opened ? null : Results.OfType<Track>().FirstOrDefault();
         TopResultGrid.DataContext = first;
         TopResultBox.Visibility = first != null ? Visibility.Visible : Visibility.Collapsed;
@@ -29,9 +29,9 @@ public partial class MainWindow
 
     void SearchPl_Click(object sender, RoutedEventArgs e)
     {
-        if (e.OriginalSource is not Button b || b.DataContext is not YouTubePlaylist p) return;
+        if (e.OriginalSource is not Button b || b.DataContext is not OnlinePlaylist p) return;
         e.Handled = true;
-        _ = OpenYouTubePlaylistAsync(p);
+        _ = OpenOnlinePlaylistAsync(p);
     }
 
     void LibFilter_Changed(object sender, RoutedEventArgs e)

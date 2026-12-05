@@ -99,7 +99,7 @@ public static class YtDlp
     {
         try
         {
-            var fast = await YouTubeSearch.TracksAsync(query, count, ct);
+            var fast = await OnlineSearch.TracksAsync(query, count, ct);
             if (fast.Count > 0) return fast;
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
@@ -111,18 +111,18 @@ public static class YtDlp
         return ParseTracks(r.Stdout, out _);
     }
 
-    public static async Task<List<YouTubePlaylist>> SearchPlaylistsAsync(string query, int count, CancellationToken ct)
+    public static async Task<List<OnlinePlaylist>> SearchPlaylistsAsync(string query, int count, CancellationToken ct)
     {
         try
         {
-            var fast = await YouTubeSearch.PlaylistsAsync(query, count, ct);
+            var fast = await OnlineSearch.PlaylistsAsync(query, count, ct);
             if (fast.Count > 0) return fast;
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             AppPaths.Log("Busca direta de playlists falhou, usando yt-dlp: " + ex.Message);
         }
-        // O filtro "Playlist" é aplicado pelo próprio YouTube.
+        // O filtro "Playlist" é aplicado pela própria fonte de áudio.
         var url = "https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(query)
                   + "&sp=EgIQAw%253D%253D";
         var r = await RunAsync(new[] { "--flat-playlist", "-j", "--playlist-end",
@@ -131,9 +131,9 @@ public static class YtDlp
         return ParsePlaylistResults(r.Stdout);
     }
 
-    public static List<YouTubePlaylist> ParsePlaylistResults(string jsonLines)
+    public static List<OnlinePlaylist> ParsePlaylistResults(string jsonLines)
     {
-        var results = new List<YouTubePlaylist>();
+        var results = new List<OnlinePlaylist>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var raw in jsonLines.Split('\n'))
         {
@@ -159,7 +159,7 @@ public static class YtDlp
                         var candidate = Str(thumb, "url");
                         if (!string.IsNullOrWhiteSpace(candidate)) thumbnail = candidate;
                     }
-                results.Add(new YouTubePlaylist(id, title, channel.Trim(), thumbnail));
+                results.Add(new OnlinePlaylist(id, title, channel.Trim(), thumbnail));
             }
             catch (JsonException) { }
         }
@@ -294,13 +294,13 @@ public static class YtDlp
     {
         var line = (stderr ?? "").Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Contains("ERROR", StringComparison.OrdinalIgnoreCase)) ?? "";
         var s = line.ToLowerInvariant();
-        if (s.Contains("sign in to confirm") || s.Contains("not a bot")) return "O YouTube pediu verificação anti-robô. Tente de novo mais tarde ou ative cookies do navegador em Configurações.";
+        if (s.Contains("sign in to confirm") || s.Contains("not a bot")) return "A fonte de áudio pediu verificação anti-robô. Tente de novo mais tarde ou ative cookies do navegador em Configurações.";
         if (s.Contains("private video")) return "Este vídeo é privado.";
-        if (s.Contains("requested format")) return "O YouTube não liberou o áudio desta faixa. Em Configurações, clique em “Atualizar yt-dlp” e tente de novo.";
+        if (s.Contains("requested format")) return "A fonte de áudio não liberou o áudio desta faixa. Em Configurações, clique em “Atualizar yt-dlp” e tente de novo.";
         if (s.Contains("video unavailable") || s.Contains("has been removed")) return "Vídeo indisponível.";
         if (s.Contains("confirm your age") || s.Contains("age-restricted") || s.Contains("age restricted")) return "Vídeo restrito por idade (ative cookies do navegador em Configurações).";
-        if (s.Contains("429")) return "Muitas requisições ao YouTube. Aguarde alguns minutos.";
-        if (s.Contains("getaddrinfo") || s.Contains("timed out") || s.Contains("unable to download") || s.Contains("network")) return "Sem conexão com a internet (ou o YouTube não respondeu).";
+        if (s.Contains("429")) return "Muitas requisições à fonte de áudio. Aguarde alguns minutos.";
+        if (s.Contains("getaddrinfo") || s.Contains("timed out") || s.Contains("unable to download") || s.Contains("network")) return "Sem conexão com a internet (ou a fonte de áudio não respondeu).";
         if (s.Contains("max-filesize") || s.Contains("larger than")) return "Arquivo grande demais para reprodução em cache.";
         if (s.Contains("filter")) return "Transmissões ao vivo não são suportadas.";
         if (line.Length > 0) return line.Length > 220 ? line[..220] + "…" : line;
@@ -337,7 +337,7 @@ public static class YtDlp
         return last ?? (r.ExitCode == 0 ? "yt-dlp atualizado." : Friendly(r.Stderr));
     }
 
-    /// <summary>Atualiza o yt-dlp no máximo uma vez por sessão (usado quando o YouTube muda algo).</summary>
+    /// <summary>Atualiza o yt-dlp no máximo uma vez por sessão (usado quando a fonte de áudio muda algo).</summary>
     public static async Task<bool> TryAutoUpdateAsync()
     {
         await UpdateLock.WaitAsync();

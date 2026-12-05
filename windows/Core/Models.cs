@@ -56,13 +56,13 @@ public sealed class Track : ObservableBase
     }
 }
 
-public sealed class YouTubePlaylist : ObservableBase
+public sealed class OnlinePlaylist : ObservableBase
 {
     public string Id { get; }
     public string Title { get; }
     public string Channel { get; }
     public string? ThumbnailUrl { get; }
-    public YouTubePlaylist(string id, string title, string channel, string? thumbnailUrl = null)
+    public OnlinePlaylist(string id, string title, string channel, string? thumbnailUrl = null)
     { Id = id; Title = title; Channel = channel; ThumbnailUrl = thumbnailUrl; }
     string? _thumb;
     bool _asked;
@@ -82,7 +82,7 @@ public sealed class YouTubePlaylist : ObservableBase
         else Raise(nameof(ThumbPath));
     }
     public string Url => "https://www.youtube.com/playlist?list=" + Uri.EscapeDataString(Id);
-    public string Subtitle => string.IsNullOrWhiteSpace(Channel) ? "Playlist do YouTube" : "Playlist do YouTube · " + Channel;
+    public string Subtitle => string.IsNullOrWhiteSpace(Channel) ? "Playlist online" : "Playlist online · " + Channel;
 }
 
 public sealed class Playlist : ObservableBase

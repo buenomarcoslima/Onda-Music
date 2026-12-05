@@ -18,7 +18,7 @@ import java.io.IOException
 
 /**
  * Reprodução em segundo plano com notificação e controles na tela de bloqueio.
- * Cada faixa entra na fila como "onda://ID"; o endereço real do YouTube só é obtido
+ * Cada faixa entra na fila como "onda://ID"; o endereço real do áudio só é obtido
  * na hora de tocar (os links expiram), pelo resolvedor abaixo.
  */
 @UnstableApi

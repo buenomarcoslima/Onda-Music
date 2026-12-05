@@ -76,7 +76,7 @@ object Yt {
                 val id = videoId(url)!!
                 val info = StreamInfo.getInfo(yt, "https://www.youtube.com/watch?v=$id")
                 Resolved(listOf(Track(id, info.name.orEmpty(), info.uploaderName.orEmpty(), info.duration.coerceAtLeast(0).toInt())), false, null)
-            } else throw YtException("Link do YouTube não reconhecido.")
+            } else throw YtException("Link de vídeo não reconhecido.")
         } catch (e: Exception) { throw friendly(e) }
     }
 
@@ -153,13 +153,13 @@ object Yt {
         val text = when {
             e is java.net.UnknownHostException || e is java.net.SocketTimeoutException || e is java.net.ConnectException ->
                 "Sem conexão com a internet."
-            "429" in m || "recaptcha" in m -> "O YouTube limitou as requisições. Aguarde alguns minutos."
-            "sign in" in m || "confirm you" in m || "bot" in m -> "O YouTube pediu verificação anti-robô. Tente de novo mais tarde."
+            "429" in m || "recaptcha" in m -> "A fonte de áudio limitou as requisições. Aguarde alguns minutos."
+            "sign in" in m || "confirm you" in m || "bot" in m -> "A fonte de áudio pediu verificação anti-robô. Tente de novo mais tarde."
             "age" in m && "restrict" in m -> "Vídeo restrito por idade."
             "private" in m -> "Este vídeo é privado."
             "unavailable" in m || "not available" in m || "removed" in m -> "Vídeo indisponível."
             "geo" in m || "country" in m -> "Vídeo bloqueado na sua região."
-            else -> e.message?.take(180)?.ifBlank { null } ?: "Falha ao falar com o YouTube."
+            else -> e.message?.take(180)?.ifBlank { null } ?: "Falha ao falar com a fonte de áudio."
         }
         return YtException(text)
     }

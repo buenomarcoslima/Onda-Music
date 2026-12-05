@@ -38,9 +38,9 @@ public partial class MainWindow : Window
     }
     // Estado que sobrevive ao fechar/reabrir a janela (a janela é destruída para liberar RAM)
     static readonly ObservableCollection<object> Results = new();
-    static readonly ObservableCollection<YouTubePlaylist> PlaylistResults = new();
+    static readonly ObservableCollection<OnlinePlaylist> PlaylistResults = new();
     static string _lastQuery = "";
-    static string _lastStatus = "Busque músicas, artistas ou cole um link do YouTube.";
+    static string _lastStatus = "Busque músicas, artistas ou cole um link de vídeo.";
     static List<Track>? _importTracks;
     static string? _importTitle;
     static string? _resultsStatus;
@@ -203,7 +203,7 @@ public partial class MainWindow : Window
         try
         {
             List<Track> tracks;
-            List<YouTubePlaylist> playlists = new();
+            List<OnlinePlaylist> playlists = new();
             bool playlistsFailed = false;
             if (q.StartsWith("http", StringComparison.OrdinalIgnoreCase))
             {
@@ -251,7 +251,7 @@ public partial class MainWindow : Window
         finally { if (cts == _searchCts) _searchCts = null; }
     }
 
-    async Task OpenYouTubePlaylistAsync(YouTubePlaylist playlist)
+    async Task OpenOnlinePlaylistAsync(OnlinePlaylist playlist)
     {
         _searchCts?.Cancel();
         using var cts = new CancellationTokenSource();
@@ -323,7 +323,7 @@ public partial class MainWindow : Window
             if (d is ButtonBase) return;
         if (ItemsControl.ContainerFromElement(lb, src) is not ListBoxItem item) return;
         if (item.DataContext is Track t) PlayFrom(lb, t);
-        else if (item.DataContext is YouTubePlaylist playlist) _ = OpenYouTubePlaylistAsync(playlist);
+        else if (item.DataContext is OnlinePlaylist playlist) _ = OpenOnlinePlaylistAsync(playlist);
     }
 
     void PlayFrom(ListBox lb, Track t)
@@ -335,10 +335,10 @@ public partial class MainWindow : Window
     void Row_Click(object sender, RoutedEventArgs e)
     {
         if (e.OriginalSource is not Button b || b.Tag is not string tag) return;
-        if (tag == "openPlaylist" && b.DataContext is YouTubePlaylist playlist)
+        if (tag == "openPlaylist" && b.DataContext is OnlinePlaylist playlist)
         {
             e.Handled = true;
-            _ = OpenYouTubePlaylistAsync(playlist);
+            _ = OpenOnlinePlaylistAsync(playlist);
             return;
         }
         if (b.DataContext is not Track t) return;

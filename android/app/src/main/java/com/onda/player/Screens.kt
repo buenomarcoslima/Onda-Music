@@ -46,9 +46,9 @@ object SearchState {
     var query by mutableStateOf("")
     var tracks by mutableStateOf<List<Track>>(emptyList())
     var playlists by mutableStateOf<List<YtPlaylist>>(emptyList())
-    var status by mutableStateOf("Busque músicas, artistas ou cole um link do YouTube.")
+    var status by mutableStateOf("Busque músicas, artistas ou cole um link de vídeo.")
     var loading by mutableStateOf(false)
-    /** Playlist do YouTube aberta (título, faixas). */
+    /** Playlist online aberta (título, faixas). */
     var opened by mutableStateOf<Pair<String, List<Track>>?>(null)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -304,7 +304,7 @@ fun SearchScreen() {
     if (opened != null) {
         val (title, list) = opened
         DetailScreen(
-            title = title, subtitle = "Playlist do YouTube · ${list.size} faixas", tracks = list,
+            title = title, subtitle = "Playlist online · ${list.size} faixas", tracks = list,
             cover = { IconCover(it, Icons.Rounded.LibraryMusic, 10.dp, list.firstOrNull()?.thumb) },
             onBack = { s.opened = null }, emptyText = "Playlist vazia.", keyPrefix = "o_",
             barActions = {
@@ -546,10 +546,10 @@ fun SettingsScreen() {
 
             Spacer(Modifier.height(28.dp))
             Text("Sobre o Onda", fontWeight = FontWeight.SemiBold, color = Pal.TextC)
-            MutedText("Player do YouTube sem conta, com favoritos e playlists guardados só no seu celular. " +
+            MutedText("Player de música online sem conta, com favoritos e playlists guardados só no seu celular. " +
                 "A música continua tocando com a tela desligada, e há controles na notificação e na tela de bloqueio.",
                 Modifier.padding(top = 4.dp))
-            MutedText("Se a busca ou a reprodução pararem de funcionar de repente, o YouTube mudou algo: atualize o app " +
+            MutedText("Se a busca ou a reprodução pararem de funcionar de repente, a fonte de áudio mudou algo: atualize o app " +
                 "(a versão do extrator é definida no build).", Modifier.padding(top = 8.dp, bottom = 24.dp))
         }
     }

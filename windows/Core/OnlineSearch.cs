@@ -10,10 +10,10 @@ using System.Threading.Tasks;
 namespace Onda.Core;
 
 /// <summary>
-/// Busca direta na API web do YouTube, sem abrir o yt-dlp (que leva alguns segundos só para iniciar).
+/// Busca direta na API web da fonte de áudio, sem abrir o yt-dlp (que leva alguns segundos só para iniciar).
 /// Se qualquer coisa falhar, o app volta sozinho para o yt-dlp (ver YtDlp.SearchAsync).
 /// </summary>
-public static class YouTubeSearch
+public static class OnlineSearch
 {
     const string VideosOnly = "EgIQAQ==";
     const string PlaylistsOnly = "EgIQAw==";
@@ -45,7 +45,7 @@ public static class YouTubeSearch
         return JsonDocument.Parse(json);
     }
 
-    // ---------- ajudantes de JSON (o formato do YouTube muda; tudo é tolerante a campos ausentes) ----------
+    // ---------- ajudantes de JSON (o formato da fonte de áudio muda; tudo é tolerante a campos ausentes) ----------
 
     static void Collect(JsonElement e, List<(string Kind, JsonElement Item)> acc)
     {
@@ -138,13 +138,13 @@ public static class YouTubeSearch
 
     // ---------- playlists ----------
 
-    public static async Task<List<YouTubePlaylist>> PlaylistsAsync(string query, int count, CancellationToken ct)
+    public static async Task<List<OnlinePlaylist>> PlaylistsAsync(string query, int count, CancellationToken ct)
     {
         using var doc = await PostAsync(query, PlaylistsOnly, ct).ConfigureAwait(false);
         var items = new List<(string Kind, JsonElement Item)>();
         Collect(doc.RootElement, items);
 
-        var list = new List<YouTubePlaylist>();
+        var list = new List<OnlinePlaylist>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (kind, it) in items)
         {
@@ -170,7 +170,7 @@ public static class YouTubeSearch
 
             title = title.Trim();
             if (id.Length == 0 || title.Length == 0 || !seen.Add(id)) continue;
-            list.Add(new YouTubePlaylist(id, title, channel.Trim(), thumb.Length > 0 ? thumb : null));
+            list.Add(new OnlinePlaylist(id, title, channel.Trim(), thumb.Length > 0 ? thumb : null));
             if (list.Count >= count) break;
         }
         return list;

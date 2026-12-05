@@ -84,9 +84,9 @@ public partial class DownloadDialog : Window
             }
             HintTb.Text = fmt switch
             {
-                "original" => "Salva o áudio exatamente como o YouTube entrega (Opus ou AAC), sem reconverter: é a melhor qualidade possível." + DetectedText(),
-                "mp3" or "m4a" => "Converter não melhora o original (o YouTube usa cerca de 128–160 kbps); a taxa escolhida só define o limite da conversão.",
-                "flac" or "wav" => "Sem novas perdas a partir do áudio do YouTube. Os arquivos ficam bem maiores.",
+                "original" => "Salva o áudio exatamente como a fonte de áudio entrega (Opus ou AAC), sem reconverter: é a melhor qualidade possível." + DetectedText(),
+                "mp3" or "m4a" => "Converter não melhora o original (a fonte de áudio usa cerca de 128–160 kbps); a taxa escolhida só define o limite da conversão.",
+                "flac" or "wav" => "Sem novas perdas a partir do áudio original. Os arquivos ficam bem maiores.",
                 _ => "Converte o áudio para Opus (OGG)."
             };
         }

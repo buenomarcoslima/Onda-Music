@@ -26,7 +26,7 @@ class OkDownloader(private val client: OkHttpClient) : Downloader() {
             values.forEach { rb.addHeader(name, it) }
         }
         client.newCall(rb.build()).execute().use { resp ->
-            if (resp.code == 429) throw ReCaptchaException("O YouTube limitou as requisições (429)", request.url())
+            if (resp.code == 429) throw ReCaptchaException("A fonte de áudio limitou as requisições (429)", request.url())
             val text = resp.body?.string()
             return Response(resp.code, resp.message, resp.headers.toMultimap(), text, resp.request.url.toString())
         }

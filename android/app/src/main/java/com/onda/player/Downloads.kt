@@ -149,7 +149,7 @@ object DownloadCenter {
     private fun sanitize(name: String): String =
         name.replace(Regex("""[\\/:*?"<>|\u0000-\u001F]"""), "_").trim().trim('.').take(120).ifEmpty { "faixa" }
 
-    /** Baixa em blocos de ~9,5 MB com Range (o YouTube limita a velocidade de downloads de arquivo único). */
+    /** Baixa em blocos de ~9,5 MB com Range (a fonte de áudio limita a velocidade de downloads de arquivo único). */
     private suspend fun fetch(url: String, dest: File, onProgress: (Float) -> Unit) {
         var start = 0L
         var total = -1L

@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
-    /** Link compartilhado do YouTube (ou aberto pelo navegador) cai direto na busca. */
+    /** Link de vídeo compartilhado (ou aberto pelo navegador) cai direto na busca. */
     private fun handleIntent(i: Intent?) {
         val text = when (i?.action) {
             Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT)
