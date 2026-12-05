@@ -1,0 +1,75 @@
+{
+  "descricao": "Duas playlists Rock com IDs diferentes: as duas ficam",
+  "local": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [
+      {
+        "id": "p1",
+        "name": "Rock",
+        "createdAt": "2026-01-01T00:00:01Z",
+        "updatedAt": "2026-01-01T00:00:01Z",
+        "deviceId": "pc-a",
+        "items": [],
+        "tombstones": []
+      }
+    ],
+    "playlistTombstones": []
+  },
+  "importado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "android-b",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [
+      {
+        "id": "p2",
+        "name": "Rock",
+        "createdAt": "2026-01-01T00:00:02Z",
+        "updatedAt": "2026-01-01T00:00:02Z",
+        "deviceId": "android-b",
+        "items": [],
+        "tombstones": []
+      }
+    ],
+    "playlistTombstones": []
+  },
+  "esperado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [
+      {
+        "id": "p1",
+        "name": "Rock",
+        "createdAt": "2026-01-01T00:00:01Z",
+        "updatedAt": "2026-01-01T00:00:01Z",
+        "deviceId": "pc-a",
+        "items": [],
+        "tombstones": []
+      },
+      {
+        "id": "p2",
+        "name": "Rock",
+        "createdAt": "2026-01-01T00:00:02Z",
+        "updatedAt": "2026-01-01T00:00:02Z",
+        "deviceId": "android-b",
+        "items": [],
+        "tombstones": []
+      }
+    ],
+    "playlistTombstones": []
+  }
+}

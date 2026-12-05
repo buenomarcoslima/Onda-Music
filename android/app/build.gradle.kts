@@ -107,4 +107,6 @@ dependencies {
 
     // Só para os testes (não entra no APK)
     testImplementation("junit:junit:4.13.2")
+    // O org.json do Android não funciona fora do aparelho; nos testes usa-se a implementação original
+    testImplementation("org.json:json:20240303")
 }

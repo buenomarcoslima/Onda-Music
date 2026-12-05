@@ -6,8 +6,9 @@ namespace Onda.Core;
 /// <summary>Todos os dados do app ficam em %LOCALAPPDATA%\Onda (nada de conta, nada na nuvem).</summary>
 public static class AppPaths
 {
-    public static readonly string Root = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Onda");
+    /// <summary>%LOCALAPPDATA%\Onda. Só para testes: a variável ONDA_DATA_DIR troca a pasta.</summary>
+    public static readonly string Root = Environment.GetEnvironmentVariable("ONDA_DATA_DIR") is { Length: > 0 } test
+        ? test : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Onda");
 
     public static string Bin => Path.Combine(Root, "bin");
     public static string Cache => Path.Combine(Root, "cache");

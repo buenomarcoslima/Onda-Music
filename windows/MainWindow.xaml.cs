@@ -21,6 +21,63 @@ namespace Onda;
 
 public partial class MainWindow : Window
 {
+    // ======================================================== Exportar / Importar biblioteca
+
+    void ExportLibrary_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Exportar biblioteca do Onda",
+            FileName = "Onda-biblioteca-" + DateTime.Now.ToString("yyyy-MM-dd") + ".json",
+            Filter = "Biblioteca do Onda (*.json)|*.json", DefaultExt = ".json", AddExtension = true
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            App.Library.Export(dlg.FileName);
+            LibInfo.Text = "Biblioteca exportada para " + dlg.FileName;
+            ShowToast("Biblioteca exportada");
+        }
+        catch (Exception ex) { LibInfo.Text = "Não foi possível exportar: " + ex.Message; }
+    }
+
+    void ImportLibrary_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Importar biblioteca do Onda",
+            Filter = "Biblioteca do Onda (*.json)|*.json|Todos os arquivos (*.*)|*.*"
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            var s = App.Library.Import(dlg.FileName);
+            LibInfo.Text = ImportText(s);
+            ShowToast(s.Changed ? "Biblioteca importada" : "Nada novo para importar");
+            UpdateFavEmpty();
+        }
+        catch (Exception ex)
+        {
+            AppPaths.Log("Importar biblioteca: " + ex);
+            LibInfo.Text = "Não foi possível importar: " + (ex is FormatException or System.Text.Json.JsonException
+                ? "o arquivo não é uma biblioteca do Onda." : ex.Message);
+        }
+    }
+
+    static string ImportText(MergeSummary s)
+    {
+        if (!s.Changed) return "Importação concluída: nada mudou, a biblioteca já estava em dia.";
+        var parts = new List<string>();
+        void Add(int n, string um, string varios) { if (n > 0) parts.Add(n + " " + (n == 1 ? um : varios)); }
+        Add(s.FavoritesAdded, "favorito adicionado", "favoritos adicionados");
+        Add(s.FavoritesRemoved, "favorito removido", "favoritos removidos");
+        Add(s.PlaylistsAdded, "playlist adicionada", "playlists adicionadas");
+        Add(s.PlaylistsRemoved, "playlist removida", "playlists removidas");
+        Add(s.TracksAdded, "faixa adicionada às playlists", "faixas adicionadas às playlists");
+        Add(s.TracksRemoved, "faixa removida das playlists", "faixas removidas das playlists");
+        return "Importação concluída: " + string.Join(", ", parts) + ".";
+    }
+
     async void CheckAppUpdate_Click(object sender, RoutedEventArgs e) => await AppUpdates.Current.CheckAsync();
 
     void OpenAppRelease_Click(object sender, RoutedEventArgs e) => UpdateDialog.Show(this);

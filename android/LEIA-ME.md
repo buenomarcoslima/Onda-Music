@@ -37,6 +37,15 @@ Sem a bolinha flutuante e sem as funções de PC (bandeja, teclas de mídia, ini
 - Favoritos, playlists e histórico ficam guardados: a atualização instala por cima.
   A exceção é a primeira instalação com a chave fixa (veja `PUBLICAR.md`), que exige desinstalar uma vez.
 
+## Levar a biblioteca para outro aparelho
+- Em **Ajustes → Biblioteca**: **Exportar biblioteca** grava favoritos e playlists num arquivo `.json` (escolha onde salvar);
+  **Importar biblioteca** lê esse arquivo (do celular, da TV ou do PC) e **junta** com a biblioteca daqui. Nada é substituído.
+- Vale sempre a alteração mais recente; o que foi apagado num aparelho também some no outro ao importar.
+- Ao abrir pela primeira vez esta versão, o `library.json` antigo é convertido para o formato novo e uma cópia fica em
+  `library.v1.bak.json`, na pasta do app. **Versões anteriores do Onda não leem o formato novo**: não volte para elas.
+- **Na TV** os botões não aparecem: a maioria das TVs não tem seletor de arquivos. O mesmo vale para qualquer aparelho sem ele.
+- Formato e regras em [docs/formato-biblioteca.md](../docs/formato-biblioteca.md).
+
 ## Como gerar o APK
 
 ### Opção A — sem instalar nada (GitHub Actions)

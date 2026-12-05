@@ -71,3 +71,12 @@ permanece um ícone de playlist.
 - Versões publicadas antes do 2.0.0 não trazem o `SHA256SUMS.txt`; para elas, o aviso só abre a página da versão.
 
 
+## Levar a biblioteca para outro aparelho
+- Em **Configurações → Biblioteca**: **Exportar biblioteca** grava favoritos e playlists num arquivo `.json`;
+  **Importar biblioteca** lê esse arquivo (do PC ou do Android) e **junta** com a biblioteca daqui. Nada é substituído.
+- Cada favorito, playlist e faixa guarda a data da última alteração e quem a fez; o que foi apagado fica anotado,
+  para a exclusão também chegar ao outro aparelho. Vale sempre a alteração mais recente.
+- Ao abrir pela primeira vez esta versão, o `library.json` antigo é convertido para o formato novo e uma cópia fica em
+  `%LOCALAPPDATA%\Onda\library.v1.bak.json`. **Versões anteriores do Onda não leem o formato novo**: não volte para elas.
+- Formato e regras em [docs/formato-biblioteca.md](../docs/formato-biblioteca.md).
+- Só para testes: a variável de ambiente `ONDA_DATA_DIR` troca a pasta de dados (usada por `tests/Onda.Tests`).

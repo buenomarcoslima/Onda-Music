@@ -545,6 +545,9 @@ fun SettingsScreen() {
                 Modifier.padding(top = 4.dp))
 
             Spacer(Modifier.height(28.dp))
+            LibrarySettingsSection()
+
+            Spacer(Modifier.height(28.dp))
             UpdateSettingsSection()
 
             Spacer(Modifier.height(28.dp))

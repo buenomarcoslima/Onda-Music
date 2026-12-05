@@ -1,0 +1,128 @@
+{
+  "descricao": "Migração do formato antigo: android-v1",
+  "agora": "2026-01-01T00:00:10Z",
+  "deviceId": "pc-a",
+  "antigo": {
+    "favorites": [
+      {
+        "id": "f1",
+        "title": "F1",
+        "channel": "Canal",
+        "duration": 100
+      },
+      {
+        "id": "f2",
+        "title": "F2",
+        "channel": "Canal",
+        "duration": 100
+      }
+    ],
+    "playlists": [
+      {
+        "id": "p1",
+        "name": "Rock",
+        "tracks": [
+          {
+            "id": "a",
+            "title": "A",
+            "channel": "Canal",
+            "duration": 100
+          },
+          {
+            "id": "b",
+            "title": "B",
+            "channel": "Canal",
+            "duration": 100
+          },
+          {
+            "id": "a",
+            "title": "A",
+            "channel": "Canal",
+            "duration": 100
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "name": "Vazia",
+        "tracks": []
+      }
+    ]
+  },
+  "esperado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [
+        {
+          "track": {
+            "id": "f1",
+            "title": "F1",
+            "channel": "Canal",
+            "duration": 100
+          },
+          "addedAt": "2026-01-01T00:00:10Z",
+          "updatedAt": "2026-01-01T00:00:10Z",
+          "deviceId": "pc-a"
+        },
+        {
+          "track": {
+            "id": "f2",
+            "title": "F2",
+            "channel": "Canal",
+            "duration": 100
+          },
+          "addedAt": "2026-01-01T00:00:09.999Z",
+          "updatedAt": "2026-01-01T00:00:09.999Z",
+          "deviceId": "pc-a"
+        }
+      ],
+      "tombstones": []
+    },
+    "playlists": [
+      {
+        "id": "p1",
+        "name": "Rock",
+        "createdAt": "2026-01-01T00:00:09.998Z",
+        "updatedAt": "2026-01-01T00:00:09.998Z",
+        "deviceId": "pc-a",
+        "items": [
+          {
+            "track": {
+              "id": "a",
+              "title": "A",
+              "channel": "Canal",
+              "duration": 100
+            },
+            "addedAt": "2026-01-01T00:00:09.998Z",
+            "updatedAt": "2026-01-01T00:00:09.998Z",
+            "deviceId": "pc-a"
+          },
+          {
+            "track": {
+              "id": "b",
+              "title": "B",
+              "channel": "Canal",
+              "duration": 100
+            },
+            "addedAt": "2026-01-01T00:00:09.999Z",
+            "updatedAt": "2026-01-01T00:00:09.999Z",
+            "deviceId": "pc-a"
+          }
+        ],
+        "tombstones": []
+      },
+      {
+        "id": "p2",
+        "name": "Vazia",
+        "createdAt": "2026-01-01T00:00:09.999Z",
+        "updatedAt": "2026-01-01T00:00:09.999Z",
+        "deviceId": "pc-a",
+        "items": [],
+        "tombstones": []
+      }
+    ],
+    "playlistTombstones": []
+  }
+}

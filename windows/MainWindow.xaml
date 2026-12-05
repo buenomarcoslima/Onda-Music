@@ -337,6 +337,14 @@
                                 <ComboBox x:Name="SetPos" Width="180" SelectionChanged="Setting_Changed"/>
                             </StackPanel>
 
+                            <TextBlock Text="Biblioteca" FontWeight="SemiBold" Margin="0,26,0,4"/>
+                            <TextBlock Text="Leve favoritos e playlists para outro aparelho. Importar junta com o que já existe aqui, sem apagar nada que não tenha sido apagado no outro aparelho." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Exportar biblioteca" Style="{StaticResource GhostButton}" Click="ExportLibrary_Click"/>
+                                <Button Content="Importar biblioteca" Style="{StaticResource GhostButton}" Margin="10,0,0,0" Click="ImportLibrary_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="LibInfo" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+
                             <TextBlock Text="Sistema" FontWeight="SemiBold" Margin="0,26,0,8"/>
                             <CheckBox x:Name="SetAuto" Content="Iniciar com o Windows (já na bandeja, sem abrir janela)" Foreground="{StaticResource Text}" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
 

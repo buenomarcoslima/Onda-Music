@@ -11,7 +11,16 @@ public sealed class AppSettings
     {
         Current = JsonStore.Load<AppSettings>(AppPaths.SettingsFile) ?? new AppSettings();
         Current.Normalize();
+        if (string.IsNullOrWhiteSpace(Current.DeviceId))
+        {
+            // Código aleatório deste aparelho (sem dado pessoal), usado na junção de bibliotecas.
+            Current.DeviceId = "pc-" + Guid.NewGuid().ToString("N")[..12];
+            Current.Save();
+        }
     }
+
+    // --- Aparelho
+    public string DeviceId { get; set; } = "";
 
     public void Save() => JsonStore.Save(AppPaths.SettingsFile, this);
 

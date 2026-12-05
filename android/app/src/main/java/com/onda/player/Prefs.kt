@@ -10,6 +10,11 @@ object Prefs {
         sp = ctx.getSharedPreferences("onda", Context.MODE_PRIVATE)
     }
 
+    /** Identifica este aparelho na biblioteca (quem fez cada alteração). Criado na primeira vez. */
+    val deviceId: String
+        get() = sp.getString("deviceId", null) ?: ("android-" + java.util.UUID.randomUUID().toString().replace("-", "").take(12))
+            .also { sp.edit().putString("deviceId", it).apply() }
+
     var shuffle: Boolean
         get() = sp.getBoolean("shuffle", false)
         set(v) { sp.edit().putBoolean("shuffle", v).apply() }

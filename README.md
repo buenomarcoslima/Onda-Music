@@ -23,6 +23,8 @@ Os arquivos ficam na [versão mais recente](https://github.com/buenomarcoslima/O
 | [`windows/`](windows/) | Projeto do PC (WPF, .NET 8). Detalhes em [windows/LEIA-ME.md](windows/LEIA-ME.md). |
 | [`android/`](android/) | Projeto Android (Kotlin + Jetpack Compose, Media3). Detalhes em [android/LEIA-ME.md](android/LEIA-ME.md). |
 | `.github/workflows/` | Compilação e publicação automáticas. |
+| [`docs/`](docs/) | Documentação técnica (por exemplo, o [formato da biblioteca](docs/formato-biblioteca.md)). |
+| `tests/` | Testes do PC (`tests/Onda.Tests`) e casos compartilhados com o Android (`tests/biblioteca`). |
 
 ## Compilar
 

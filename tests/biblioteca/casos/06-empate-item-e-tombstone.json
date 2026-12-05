@@ -1,0 +1,66 @@
+{
+  "descricao": "Item e tombstone com a mesma data: o item fica (não perder dados)",
+  "local": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [
+        {
+          "track": {
+            "id": "a",
+            "title": "A",
+            "channel": "Canal",
+            "duration": 100
+          },
+          "addedAt": "2026-01-01T00:00:02Z",
+          "updatedAt": "2026-01-01T00:00:02Z",
+          "deviceId": "pc-a"
+        }
+      ],
+      "tombstones": []
+    },
+    "playlists": [],
+    "playlistTombstones": []
+  },
+  "importado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "android-b",
+    "favorites": {
+      "items": [],
+      "tombstones": [
+        {
+          "id": "a",
+          "deletedAt": "2026-01-01T00:00:02Z",
+          "deviceId": "android-b"
+        }
+      ]
+    },
+    "playlists": [],
+    "playlistTombstones": []
+  },
+  "esperado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [
+        {
+          "track": {
+            "id": "a",
+            "title": "A",
+            "channel": "Canal",
+            "duration": 100
+          },
+          "addedAt": "2026-01-01T00:00:02Z",
+          "updatedAt": "2026-01-01T00:00:02Z",
+          "deviceId": "pc-a"
+        }
+      ],
+      "tombstones": []
+    },
+    "playlists": [],
+    "playlistTombstones": []
+  }
+}
