@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - Onda.csproj
+      - windows/Onda.csproj
       - .github/workflows/release.yml
   workflow_dispatch:
 
@@ -24,14 +24,14 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Compilar executável independente
         shell: pwsh
-        run: dotnet publish Onda.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist
+        run: dotnet publish windows/Onda.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist
       - name: Publicar versão
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          [xml]$project = Get-Content Onda.csproj
+          [xml]$project = Get-Content windows/Onda.csproj
           $version = [string]$project.Project.PropertyGroup.Version
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Versão inválida' }
           $tag = "v$version"

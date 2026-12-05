@@ -1,19 +1,19 @@
-# Onda — player do YouTube sem conta, leve e na bandeja
+# Onda — player de música online sem conta, leve e na bandeja
 
 ## Como usar
 1. Para usar em outro computador Windows x64, copie apenas **dist\Onda.exe**. O .NET está incluído; não precisa instalar o runtime. O SDK só é necessário para compilar o projeto.
 2. Dê dois cliques em **COMPILAR_E_ABRIR.bat** (gera `dist\Onda.exe` e abre).
    Ou abra `Onda.csproj` no Visual Studio e rode (F5).
-3. Na **primeira execução** o app baixa sozinho, para `%LOCALAPPDATA%\Onda\bin`: yt-dlp, Deno (o YouTube exige um
+3. Na **primeira execução** o app baixa sozinho, para `%LOCALAPPDATA%\Onda\bin`: yt-dlp, Deno (a fonte de áudio exige um
    runtime JavaScript desde nov/2025) e FFmpeg (~200 MB no total, uma única vez). Há um aviso com barra de progresso.
 
 A publicação é independente e não exige instalador. Configurações, playlists e cache continuam em `%LOCALAPPDATA%\Onda`; não acompanham o executável. Bibliotecas nativas do .NET são extraídas automaticamente para a pasta temporária do usuário ao executar. A primeira preparação dos componentes requer internet.
 
 ## O que faz
-- **Buscar** por nome, ou colar link de vídeo/playlist do YouTube. A busca por nome mostra faixas e até oito playlists do YouTube. Use **Abrir** para ver as faixas de uma playlist e dê duplo clique numa faixa para começar a tocar.
-- **Qualidade de reprodução**: melhor áudio M4A/AAC disponível (até 256 kbps quando o YouTube oferece), em cache local
+- **Buscar** por nome, ou colar link de vídeo/playlist da fonte de áudio. A busca por nome mostra faixas e até oito playlists online. Use **Abrir** para ver as faixas de uma playlist e dê duplo clique numa faixa para começar a tocar.
+- **Qualidade de reprodução**: melhor áudio M4A/AAC disponível (até 256 kbps quando a fonte de áudio oferece), em cache local
   (limite configurável, padrão 1 GB); a próxima faixa é pré-carregada.
-- **Favoritos e playlists** locais (arquivo JSON, sem conta). Playlist do YouTube pode ser salva como playlist local.
+- **Favoritos e playlists** locais (arquivo JSON, sem conta). Playlist online pode ser salva como playlist local.
 - **Downloads** (ícone de seta): áudio *Original* (sem reconverter = melhor qualidade possível), MP3 (até 320), M4A, FLAC,
   WAV, Opus; ou vídeo MP4/MKV/WebM na resolução que preferir (as disponíveis são detectadas). Fila com progresso,
   cancelar, tentar de novo, mostrar na pasta.
@@ -24,7 +24,7 @@ A publicação é independente e não exige instalador. Configurações, playlis
   inclusive yt-dlp/ffmpeg). Fechar a janela (X) só a destrói — a música continua e a RAM é devolvida.
 - Teclas de mídia do teclado funcionam globalmente. Barra de espaço = play/pause.
 - Configurações: pasta de downloads, posição do ponto, iniciar com o Windows, cache, cookies do navegador (opcional,
-  só se o YouTube pedir verificação), atualizar yt-dlp (também automático a cada 3 dias e quando o YouTube muda algo).
+  só se a fonte de áudio pedir verificação), atualizar yt-dlp (também automático a cada 3 dias e quando a fonte de áudio muda algo).
 
 ## Baixo consumo
 Sem navegador embutido. O decoder nativo do Windows lê o M4A durante a reprodução,
@@ -39,7 +39,7 @@ yt-dlp só roda sob demanda, com prioridade reduzida, preso a um Job Object (mor
 - Programas em **tela cheia exclusiva** (alguns jogos) escondem qualquer janela sobreposta; em janela sem borda funciona.
 - Não dá para tocar vídeos com DRM/login obrigatório; use cookies do navegador para vídeos restritos por idade.
 - Playlists não têm reordenação por arrastar (ainda).
-- Use apenas com conteúdo que você tem permissão para baixar, respeitando direitos autorais e os termos do YouTube.
+- Use apenas com conteúdo que você tem permissão para baixar, respeitando direitos autorais e os termos de uso das fontes de áudio.
 
 ## Estrutura
 `Core/` (sem UI, testada): yt-dlp, busca, formatos, downloads, cache, biblioteca JSON, instalador de componentes.
@@ -49,7 +49,7 @@ Logs: `%LOCALAPPDATA%\Onda\logs\onda.log`.
 Ícone de onda por [Icons8](https://icons8.com).
 
 ## Capas e atualizações
-Playlists da busca exibem a miniatura fornecida pelo YouTube. Playlists locais usam
+Playlists da busca exibem a miniatura fornecida pela fonte de áudio. Playlists locais usam
 a capa da primeira faixa, atualizada ao remover ou mudar essa faixa. Sem imagem disponível,
 permanece um ícone de playlist.
 

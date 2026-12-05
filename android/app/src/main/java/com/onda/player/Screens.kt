@@ -1,0 +1,556 @@
+package com.onda.player
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+
+/** Estado da aba Buscar (vive fora da tela para sobreviver à troca de abas). */
+object SearchState {
+    var query by mutableStateOf("")
+    var tracks by mutableStateOf<List<Track>>(emptyList())
+    var playlists by mutableStateOf<List<YtPlaylist>>(emptyList())
+    var status by mutableStateOf("Busque músicas, artistas ou cole um link do YouTube.")
+    var loading by mutableStateOf(false)
+    /** Playlist do YouTube aberta (título, faixas). */
+    var opened by mutableStateOf<Pair<String, List<Track>>?>(null)
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var job: Job? = null
+
+    fun submit() {
+        val q = query.trim()
+        if (q.isEmpty()) return
+        job?.cancel()
+        opened = null
+        job = scope.launch {
+            loading = true; status = "Buscando…"
+            try {
+                if (Yt.looksLikeLink(q)) {
+                    val r = Yt.resolveLink(q)
+                    if (r.isPlaylist) {
+                        opened = (r.title ?: "Playlist") to r.tracks
+                        status = ""
+                    } else {
+                        tracks = r.tracks; playlists = emptyList(); status = ""
+                        r.tracks.firstOrNull()?.let { Player.playOne(it) }
+                    }
+                } else {
+                    val (t, p) = coroutineScope {
+                        val a = async { Yt.search(q) }
+                        val b = async { Yt.searchPlaylists(q) }
+                        a.await() to b.await()
+                    }
+                    tracks = t; playlists = p
+                    status = if (t.isEmpty() && p.isEmpty()) "Nada encontrado." else ""
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                status = e.message ?: "Falha na busca."
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    fun openPlaylist(p: YtPlaylist) {
+        job?.cancel()
+        job = scope.launch {
+            loading = true; status = "Abrindo playlist…"
+            try {
+                val (list, title) = Yt.openPlaylist(p)
+                opened = title to list
+                status = ""
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                status = e.message ?: "Falha ao abrir a playlist."
+            } finally { loading = false }
+        }
+    }
+}
+
+/** Estado da biblioteca: raiz, Favoritos ("fav"), Downloads ("dl") ou uma playlist (id). */
+object LibState {
+    var openKey by mutableStateOf<String?>(null)
+    /** 0 = Tudo, 1 = Playlists */
+    var filter by mutableIntStateOf(0)
+}
+
+// ---------------------------------------------------------------- Blocos comuns
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Pal.TextC,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp))
+}
+
+@Composable
+private fun DownloadAllButton(tracks: List<Track>) {
+    val ctx = LocalContext.current
+    IconButton(
+        onClick = { DownloadCenter.enqueueAll(ctx, tracks); toast(ctx, "Baixando ${tracks.size} faixas") },
+        enabled = tracks.isNotEmpty(), modifier = Modifier.focusRing(CircleShape)
+    ) { Icon(Icons.Rounded.Download, "Baixar tudo", tint = Pal.Muted) }
+}
+
+/** Tela de lista no estilo de player: cabeçalho grande, botão de tocar, aleatório e as faixas. */
+@Composable
+fun DetailScreen(
+    title: String, subtitle: String, tracks: List<Track>,
+    cover: @Composable (Dp) -> Unit,
+    onBack: () -> Unit,
+    emptyText: String,
+    keyPrefix: String,
+    topActions: @Composable RowScope.() -> Unit = {},
+    barActions: @Composable RowScope.() -> Unit = {},
+    extraFor: (Track) -> List<Pair<String, () -> Unit>> = { emptyList() }
+) {
+    val form = LocalForm.current
+    val coverSize = when (form) { Form.Phone -> 128.dp; Form.Wide -> 168.dp; Form.Tv -> 190.dp }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item {
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack, modifier = Modifier.focusRing(CircleShape)) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Voltar", tint = Pal.TextC)
+                }
+                Spacer(Modifier.weight(1f))
+                topActions()
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.Bottom) {
+                cover(coverSize)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, fontSize = if (form == Form.Phone) 24.sp else 36.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 3, overflow = TextOverflow.Ellipsis, color = Pal.TextC)
+                    Spacer(Modifier.height(4.dp))
+                    MutedText(subtitle)
+                }
+            }
+        }
+        item {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PlayFab(onClick = { Player.playList(tracks, 0, false) }, enabled = tracks.isNotEmpty())
+                IconButton(onClick = { Player.playShuffled(tracks) }, enabled = tracks.isNotEmpty(), modifier = Modifier.focusRing(CircleShape)) {
+                    Icon(Icons.Rounded.Shuffle, "Aleatório", tint = Pal.Muted)
+                }
+                barActions()
+            }
+        }
+        if (tracks.isEmpty()) {
+            item { MutedText(emptyText, Modifier.padding(16.dp)) }
+        } else {
+            itemsIndexed(tracks, key = { _, t -> keyPrefix + t.id }) { i, t ->
+                TrackRow(t, onPlay = { Player.playList(tracks, i) }, extra = extraFor(t))
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Início
+
+private class Tile(val title: String, val thumb: String?, val isFav: Boolean, val onClick: () -> Unit)
+
+@Composable
+private fun ShortcutTile(t: Tile, modifier: Modifier) {
+    val h = if (LocalForm.current == Form.Tv) 72.dp else 56.dp
+    val shape = RoundedCornerShape(8.dp)
+    Row(
+        modifier.height(h).focusRing(shape).clip(shape).background(Color(0x1FFFFFFF)).clickable(onClick = t.onClick),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (t.isFav) FavCover(h, 0.dp) else IconCover(h, Icons.AutoMirrored.Rounded.QueueMusic, 0.dp, t.thumb)
+        Text(t.title, Modifier.padding(horizontal = 12.dp).weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+            fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Pal.TextC)
+    }
+}
+
+private fun openPlaylistInLibrary(p: LocalPlaylist) {
+    LibState.openKey = p.id
+    Nav.tab = Tab.Library
+}
+
+@Composable
+fun HomeScreen() {
+    val form = LocalForm.current
+    val cols = when (form) { Form.Phone -> 2; Form.Wide -> 3; Form.Tv -> 4 }
+    val cardSize = when (form) { Form.Phone -> 148.dp; Form.Wide -> 168.dp; Form.Tv -> 200.dp }
+    val greeting = remember {
+        val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        if (h < 12) "Bom dia" else if (h < 18) "Boa tarde" else "Boa noite"
+    }
+    val recent = History.recent.toList()
+    val playlists = Library.playlists.toList()
+    val tiles = ArrayList<Tile>()
+    tiles.add(Tile("Favoritos", null, true) { LibState.openKey = "fav"; Nav.tab = Tab.Library })
+    playlists.take(7).forEach { p -> tiles.add(Tile(p.name, p.tracks.firstOrNull()?.thumb, false) { openPlaylistInLibrary(p) }) }
+
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item { Text(greeting, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Pal.TextC, modifier = Modifier.padding(16.dp, 12.dp)) }
+        tiles.chunked(cols).forEach { row ->
+            item {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { t -> ShortcutTile(t, Modifier.weight(1f)) }
+                    repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+        if (recent.isNotEmpty()) {
+            item { SectionTitle("Tocou recentemente") }
+            item {
+                LazyRow(contentPadding = PaddingValues(horizontal = 10.dp)) {
+                    itemsIndexed(recent, key = { _, t -> "r_" + t.id }) { i, t ->
+                        CoverCard(t.title, t.channel, cardSize, onClick = { Player.playList(recent, i) },
+                            thumb = t.thumb, highlight = Player.current?.id == t.id)
+                    }
+                }
+            }
+        }
+        if (playlists.isNotEmpty()) {
+            item { SectionTitle("Suas playlists") }
+            item {
+                LazyRow(contentPadding = PaddingValues(horizontal = 10.dp)) {
+                    items(playlists, key = { "p_" + it.id }) { p ->
+                        CoverCard(p.name, if (p.tracks.size == 1) "1 faixa" else "${p.tracks.size} faixas", cardSize,
+                            onClick = { openPlaylistInLibrary(p) }, thumb = p.tracks.firstOrNull()?.thumb,
+                            icon = Icons.AutoMirrored.Rounded.QueueMusic)
+                    }
+                }
+            }
+        }
+        if (recent.isEmpty() && playlists.isEmpty()) {
+            item {
+                MutedText("Aqui aparece o que você ouviu e suas playlists. Comece buscando uma música.", Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+                Button(onClick = { Nav.tab = Tab.Search }, modifier = Modifier.padding(horizontal = 16.dp).focusRing(RoundedCornerShape(50))) {
+                    Icon(Icons.Rounded.Search, null); Spacer(Modifier.width(8.dp)); Text("Buscar")
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Buscar
+
+@Composable
+private fun TopResult(list: List<Track>) {
+    val t = list.first()
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp).focusRing(shape).clip(shape)
+            .background(Color(0x14FFFFFF)).clickable { Player.playList(list, 0) }.padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Cover(t.thumb, 92, 8)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(t.title, maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Pal.TextC)
+            Spacer(Modifier.height(4.dp))
+            MutedText(listOf(t.channel, t.durationText).filter { it.isNotEmpty() }.joinToString(" · "))
+        }
+        PlayFab(onClick = { Player.playList(list, 0) }, size = 48.dp)
+    }
+}
+
+@Composable
+fun SearchScreen() {
+    val ctx = LocalContext.current
+    val focus = LocalFocusManager.current
+    val s = SearchState
+    val cardSize = when (LocalForm.current) { Form.Phone -> 148.dp; Form.Wide -> 168.dp; Form.Tv -> 200.dp }
+    val opened = s.opened
+
+    if (opened != null) {
+        val (title, list) = opened
+        DetailScreen(
+            title = title, subtitle = "Playlist do YouTube · ${list.size} faixas", tracks = list,
+            cover = { IconCover(it, Icons.Rounded.LibraryMusic, 10.dp, list.firstOrNull()?.thumb) },
+            onBack = { s.opened = null }, emptyText = "Playlist vazia.", keyPrefix = "o_",
+            barActions = {
+                OutlinedButton(onClick = {
+                    val p = Library.createPlaylist(title)
+                    val n = Library.addAllToPlaylist(p, list)
+                    toast(ctx, "Playlist salva com $n faixas")
+                }, enabled = list.isNotEmpty(), modifier = Modifier.focusRing(RoundedCornerShape(50))) { Text("Salvar como playlist") }
+                DownloadAllButton(list)
+            }
+        )
+        return
+    }
+
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item { ScreenTitle("Buscar") }
+        item {
+            OutlinedTextField(
+                value = s.query, onValueChange = { s.query = it },
+                singleLine = true,
+                placeholder = { Text("O que você quer ouvir?") },
+                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                trailingIcon = {
+                    if (s.query.isNotEmpty()) IconButton(onClick = { s.query = "" }) { Icon(Icons.Rounded.Close, "Limpar") }
+                },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); s.submit() }),
+                shape = RoundedCornerShape(50),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Pal.Bg2, unfocusedContainerColor = Pal.Bg2,
+                    focusedBorderColor = Pal.Accent, unfocusedBorderColor = Color.Transparent
+                ),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            )
+        }
+        if (s.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) }
+        if (s.status.isNotEmpty()) item { MutedText(s.status, Modifier.padding(16.dp)) }
+        if (s.tracks.isNotEmpty()) {
+            item { SectionTitle("Melhor resultado") }
+            item { TopResult(s.tracks) }
+        }
+        if (s.playlists.isNotEmpty()) {
+            item { SectionTitle("Playlists") }
+            item {
+                LazyRow(contentPadding = PaddingValues(horizontal = 10.dp)) {
+                    items(s.playlists, key = { "pl_" + it.id }) { p ->
+                        CoverCard(p.title, if (p.channel.isBlank()) "Playlist" else p.channel, cardSize,
+                            onClick = { s.openPlaylist(p) })
+                    }
+                }
+            }
+        }
+        if (s.tracks.isNotEmpty()) {
+            item { SectionTitle("Músicas") }
+            itemsIndexed(s.tracks, key = { _, t -> "t_" + t.id }) { i, t ->
+                TrackRow(t, onPlay = { Player.playList(s.tracks, i) })
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Biblioteca
+
+@Composable
+private fun LibRow(title: String, subtitle: String, cover: @Composable (Dp) -> Unit, onClick: () -> Unit) {
+    val size = if (LocalForm.current == Form.Tv) 64.dp else 56.dp
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp).tapRow(RoundedCornerShape(8.dp), onClick).padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        cover(size)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Pal.TextC, fontWeight = FontWeight.Medium, fontSize = 16.sp)
+            MutedText(subtitle)
+        }
+    }
+}
+
+@Composable
+private fun LibraryRoot() {
+    var showNew by remember { mutableStateOf(false) }
+    val playlists = Library.playlists.toList()
+    val filter = LibState.filter
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                ScreenTitle("Sua biblioteca", Modifier.weight(1f))
+                IconButton(onClick = { showNew = true }, modifier = Modifier.focusRing(CircleShape)) {
+                    Icon(Icons.Rounded.Add, "Nova playlist", tint = Pal.TextC)
+                }
+                Spacer(Modifier.width(8.dp))
+            }
+        }
+        item {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill("Tudo", filter == 0) { LibState.filter = 0 }
+                Pill("Playlists", filter == 1) { LibState.filter = 1 }
+            }
+        }
+        if (filter == 0) {
+            item {
+                val n = Library.favorites.size
+                LibRow("Favoritos", if (n == 1) "1 faixa" else "$n faixas", { FavCover(it, 8.dp) }) { LibState.openKey = "fav" }
+            }
+            item {
+                val n = DownloadCenter.items.size
+                LibRow("Downloads", if (n == 1) "1 item" else "$n itens", { IconCover(it, Icons.Rounded.Download) }) { LibState.openKey = "dl" }
+            }
+        }
+        items(playlists, key = { it.id }) { p ->
+            LibRow(p.name, if (p.tracks.size == 1) "1 faixa" else "${p.tracks.size} faixas",
+                { IconCover(it, Icons.AutoMirrored.Rounded.QueueMusic, 8.dp, p.tracks.firstOrNull()?.thumb) }) { LibState.openKey = p.id }
+        }
+        if (playlists.isEmpty() && filter == 1) {
+            item { MutedText("Nenhuma playlist ainda. Toque em + para criar uma, ou use ⋯ em uma música → “Adicionar à playlist”.", Modifier.padding(16.dp)) }
+        }
+    }
+    if (showNew) NameDialog("Nova playlist", "", { showNew = false }) { Library.createPlaylist(it) }
+}
+
+@Composable
+private fun PlaylistDetail(open: LocalPlaylist) {
+    var rename by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    val tracks = open.tracks.toList()
+    DetailScreen(
+        title = open.name, subtitle = if (tracks.size == 1) "1 faixa" else "${tracks.size} faixas", tracks = tracks,
+        cover = { IconCover(it, Icons.AutoMirrored.Rounded.QueueMusic, 10.dp, tracks.firstOrNull()?.thumb) },
+        onBack = { LibState.openKey = null },
+        emptyText = "Playlist vazia. Use ⋯ em uma música e escolha “Adicionar à playlist”.",
+        keyPrefix = "p_",
+        topActions = {
+            IconButton(onClick = { rename = true }, modifier = Modifier.focusRing(CircleShape)) { Icon(Icons.Rounded.Edit, "Renomear", tint = Pal.Muted) }
+            IconButton(onClick = { confirmDelete = true }, modifier = Modifier.focusRing(CircleShape)) { Icon(Icons.Rounded.Delete, "Excluir", tint = Pal.Muted) }
+        },
+        barActions = { DownloadAllButton(tracks) },
+        extraFor = { t -> listOf("Remover da playlist" to { Library.removeFromPlaylist(open, t) }) }
+    )
+    if (rename) NameDialog("Renomear playlist", open.name, { rename = false }) { Library.renamePlaylist(open, it) }
+    if (confirmDelete) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text("Excluir playlist?") },
+        text = { Text("“${open.name}” será removida (as músicas não são apagadas de lugar nenhum).") },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; LibState.openKey = null; Library.deletePlaylist(open) }) { Text("Excluir") } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancelar") } }
+    )
+}
+
+@Composable
+fun LibraryScreen() {
+    when (val k = LibState.openKey) {
+        null -> LibraryRoot()
+        "fav" -> {
+            val favs = Library.favorites.toList()
+            DetailScreen(
+                title = "Favoritos", subtitle = if (favs.size == 1) "1 faixa" else "${favs.size} faixas", tracks = favs,
+                cover = { FavCover(it, 10.dp) }, onBack = { LibState.openKey = null },
+                emptyText = "Toque no coração de uma música para guardá-la aqui.", keyPrefix = "f_",
+                barActions = { DownloadAllButton(favs) }
+            )
+        }
+        "dl" -> DownloadsScreen(onBack = { LibState.openKey = null })
+        else -> {
+            val p = Library.playlists.firstOrNull { it.id == k }
+            if (p == null) LaunchedEffect(k) { LibState.openKey = null } else PlaylistDetail(p)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Downloads e Ajustes
+
+@Composable
+fun DownloadsScreen(onBack: (() -> Unit)? = null) {
+    val ctx = LocalContext.current
+    val items = DownloadCenter.items
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) IconButton(onClick = onBack, modifier = Modifier.focusRing(CircleShape)) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Voltar", tint = Pal.TextC)
+            }
+            ScreenTitle("Downloads", Modifier.weight(1f))
+            TextButton(onClick = { DownloadCenter.clearFinished() }, modifier = Modifier.padding(end = 8.dp)) { Text("Limpar concluídos") }
+        }
+        if (items.isEmpty())
+            MutedText("Nenhum download ainda. Use ⋯ → Baixar em qualquer música.", Modifier.padding(horizontal = 16.dp))
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(items.toList(), key = { it.id }) { d ->
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Cover(d.track.thumb, 48)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(d.track.title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Pal.TextC, fontWeight = FontWeight.Medium)
+                            MutedText(d.summary)
+                        }
+                        when {
+                            d.isActive -> IconButton(onClick = { DownloadCenter.cancel(d) }) { Icon(Icons.Rounded.Close, "Cancelar", tint = Pal.Muted) }
+                            d.status == DlStatus.Error || d.status == DlStatus.Canceled ->
+                                IconButton(onClick = { DownloadCenter.retry(ctx, d) }) { Icon(Icons.Rounded.Refresh, "Tentar de novo", tint = Pal.Accent) }
+                            else -> Icon(Icons.Rounded.CheckCircle, null, tint = Pal.Accent)
+                        }
+                    }
+                    if (d.isActive) {
+                        Spacer(Modifier.height(8.dp))
+                        if (d.status == DlStatus.Working && d.progress > 0.01f)
+                            LinearProgressIndicator(progress = { d.progress }, modifier = Modifier.fillMaxWidth())
+                        else LinearProgressIndicator(Modifier.fillMaxWidth())
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(d.message, fontSize = 12.sp, color = if (d.status == DlStatus.Error) Pal.Coral else Pal.Muted)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsScreen() {
+    var mb by remember { mutableFloatStateOf(Prefs.cacheMb.toFloat()) }
+    var used by remember { mutableLongStateOf(OndaApp.cacheSizeBytes()) }
+    val ctx = LocalContext.current
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        ScreenTitle("Configurações")
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            Text("Cache de reprodução", fontWeight = FontWeight.SemiBold, color = Pal.TextC)
+            MutedText("Limite: ${mb.toInt()} MB (vale a partir da próxima vez que abrir o app)", Modifier.padding(top = 4.dp))
+            Slider(value = mb, onValueChange = { mb = it }, valueRange = 100f..2000f,
+                onValueChangeFinished = { Prefs.cacheMb = mb.toInt() })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MutedText("Em uso: ${used / (1024 * 1024)} MB", Modifier.weight(1f))
+                OutlinedButton(onClick = { OndaApp.clearMediaCache(); used = OndaApp.cacheSizeBytes(); toast(ctx, "Cache limpo") }) { Text("Limpar cache") }
+            }
+
+            Spacer(Modifier.height(28.dp))
+            Text("Downloads", fontWeight = FontWeight.SemiBold, color = Pal.TextC)
+            MutedText("Áudios ficam em Música/Onda e vídeos em Filmes/Onda, e aparecem na sua galeria e no seu player de música.",
+                Modifier.padding(top = 4.dp))
+
+            Spacer(Modifier.height(28.dp))
+            Text("Sobre o Onda", fontWeight = FontWeight.SemiBold, color = Pal.TextC)
+            MutedText("Player do YouTube sem conta, com favoritos e playlists guardados só no seu celular. " +
+                "A música continua tocando com a tela desligada, e há controles na notificação e na tela de bloqueio.",
+                Modifier.padding(top = 4.dp))
+            MutedText("Se a busca ou a reprodução pararem de funcionar de repente, o YouTube mudou algo: atualize o app " +
+                "(a versão do extrator é definida no build).", Modifier.padding(top = 8.dp, bottom = 24.dp))
+        }
+    }
+}
