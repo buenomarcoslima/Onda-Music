@@ -64,7 +64,7 @@ public partial class MainWindow : Window
         }
     }
 
-    static string ImportText(MergeSummary s)
+    internal static string ImportText(MergeSummary s)
     {
         if (!s.Changed) return "Importação concluída: nada mudou, a biblioteca já estava em dia.";
         var parts = new List<string>();
@@ -76,6 +76,18 @@ public partial class MainWindow : Window
         Add(s.TracksAdded, "faixa adicionada às playlists", "faixas adicionadas às playlists");
         Add(s.TracksRemoved, "faixa removida das playlists", "faixas removidas das playlists");
         return "Importação concluída: " + string.Join(", ", parts) + ".";
+    }
+
+    void SyncReceive_Click(object sender, RoutedEventArgs e) => AfterSync(SyncDialogs.Receive(this));
+
+    void SyncSend_Click(object sender, RoutedEventArgs e) => AfterSync(SyncDialogs.Send(this));
+
+    void AfterSync(string? summary)
+    {
+        if (summary == null) return;
+        SyncInfo.Text = "Sincronizado. " + summary;
+        ShowToast("Biblioteca sincronizada");
+        UpdateFavEmpty();
     }
 
     async void CheckAppUpdate_Click(object sender, RoutedEventArgs e) => await AppUpdates.Current.CheckAsync();

@@ -85,7 +85,8 @@ fun LibrarySettingsSection() {
 
     Text("Biblioteca", fontWeight = FontWeight.SemiBold, color = Pal.TextC)
     if (!canPick) {
-        MutedText("Exportar e importar a biblioteca usam o seletor de arquivos, que este aparelho não tem.",
+        MutedText("Exportar e importar a biblioteca usam o seletor de arquivos, que este aparelho não tem. " +
+            "Para levar a biblioteca a outro aparelho, use Sincronizar pela rede, logo abaixo.",
             Modifier.padding(top = 4.dp))
         return
     }

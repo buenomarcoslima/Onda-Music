@@ -5,7 +5,8 @@ Favoritos e playlists ficam num único arquivo JSON, igual no PC e no Android:
 - **PC:** `%LOCALAPPDATA%\Onda\library.json`
 - **Android:** `library.json` dentro da pasta privada do app
 
-O mesmo formato é usado por **Ajustes → Exportar biblioteca / Importar biblioteca**.
+O mesmo formato é usado por **Ajustes → Exportar biblioteca / Importar biblioteca** e pela
+[sincronização pela rede](sincronizacao.md).
 Importar **junta** o arquivo com a biblioteca do aparelho; nunca a substitui.
 
 A lógica está em `windows/Core/LibraryFormat.cs` e em

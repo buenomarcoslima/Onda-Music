@@ -19,6 +19,7 @@
     <Compile Include="..\..\windows\Core\ThumbStore.cs" Link="Core\ThumbStore.cs" />
     <Compile Include="..\..\windows\Core\Http.cs" Link="Core\Http.cs" />
     <Compile Include="..\..\windows\Core\AppUpdates.cs" Link="Core\AppUpdates.cs" />
+    <Compile Include="..\..\windows\Core\LibrarySync.cs" Link="Core\LibrarySync.cs" />
   </ItemGroup>
 
   <ItemGroup>

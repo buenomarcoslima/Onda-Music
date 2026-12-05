@@ -79,4 +79,7 @@ permanece um ícone de playlist.
 - Ao abrir pela primeira vez esta versão, o `library.json` antigo é convertido para o formato novo e uma cópia fica em
   `%LOCALAPPDATA%\Onda\library.v1.bak.json`. **Versões anteriores do Onda não leem o formato novo**: não volte para elas.
 - Formato e regras em [docs/formato-biblioteca.md](../docs/formato-biblioteca.md).
+- **Sincronizar pela rede** (Configurações): um aparelho escolhe **Receber** e mostra um PIN de 6 dígitos; o outro escolhe **Enviar** e digita o PIN.
+  Os dois ficam com a biblioteca juntada. Na primeira vez em que este PC **recebe**, o Windows pode perguntar sobre o firewall:
+  permita o Onda em redes privadas. Em rede pública ou de visitantes não funciona. Detalhes e limitações em [docs/sincronizacao.md](../docs/sincronizacao.md).
 - Só para testes: a variável de ambiente `ONDA_DATA_DIR` troca a pasta de dados (usada por `tests/Onda.Tests`).

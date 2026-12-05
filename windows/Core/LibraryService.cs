@@ -337,12 +337,18 @@ public sealed class LibraryService
     }
 
     /// <summary>Grava uma cópia da biblioteca (formato 2) no caminho escolhido.</summary>
-    public void Export(string path) => WriteAtomic(path, LibraryFormat.Serialize(BuildPrunedDoc()));
+    public void Export(string path) => WriteAtomic(path, ExportJson());
+
+    /// <summary>A biblioteca no formato 2, como texto (arquivo exportado ou sincronização pela rede).</summary>
+    public string ExportJson() => LibraryFormat.Serialize(BuildPrunedDoc());
 
     /// <summary>Junta o arquivo escolhido à biblioteca local. Nunca substitui. Devolve o resumo do que mudou.</summary>
-    public MergeSummary Import(string path)
+    public MergeSummary Import(string path) => ImportJson(File.ReadAllText(path));
+
+    /// <summary>Junta uma biblioteca em texto (de arquivo ou da rede) à local. Nunca substitui.</summary>
+    public MergeSummary ImportJson(string json)
     {
-        var imported = LibraryFormat.Parse(File.ReadAllText(path), "importado", Now, out _);
+        var imported = LibraryFormat.Parse(json, "importado", Now, out _);
         var before = BuildDoc();
         var merged = LibraryFormat.Merge(before, imported);
         var summary = LibraryFormat.Diff(before, merged);

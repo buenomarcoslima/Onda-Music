@@ -548,6 +548,9 @@ fun SettingsScreen() {
             LibrarySettingsSection()
 
             Spacer(Modifier.height(28.dp))
+            SyncSettingsSection()
+
+            Spacer(Modifier.height(28.dp))
             UpdateSettingsSection()
 
             Spacer(Modifier.height(28.dp))

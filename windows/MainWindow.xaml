@@ -345,6 +345,14 @@
                             </StackPanel>
                             <TextBlock x:Name="LibInfo" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,10,0,0"/>
 
+                            <TextBlock Text="Sincronizar pela rede" FontWeight="SemiBold" Margin="0,26,0,4"/>
+                            <TextBlock Text="Junta a biblioteca deste PC com a de um celular, TV ou outro PC na mesma rede Wi-Fi, usando um PIN. Um aparelho escolhe Receber e mostra o PIN; o outro escolhe Enviar e digita o PIN." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Receber" Style="{StaticResource GhostButton}" Click="SyncReceive_Click"/>
+                                <Button Content="Enviar" Style="{StaticResource GhostButton}" Margin="10,0,0,0" Click="SyncSend_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="SyncInfo" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+
                             <TextBlock Text="Sistema" FontWeight="SemiBold" Margin="0,26,0,8"/>
                             <CheckBox x:Name="SetAuto" Content="Iniciar com o Windows (já na bandeja, sem abrir janela)" Foreground="{StaticResource Text}" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
 

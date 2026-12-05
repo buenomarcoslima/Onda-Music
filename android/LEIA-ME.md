@@ -43,7 +43,10 @@ Sem a bolinha flutuante e sem as funções de PC (bandeja, teclas de mídia, ini
 - Vale sempre a alteração mais recente; o que foi apagado num aparelho também some no outro ao importar.
 - Ao abrir pela primeira vez esta versão, o `library.json` antigo é convertido para o formato novo e uma cópia fica em
   `library.v1.bak.json`, na pasta do app. **Versões anteriores do Onda não leem o formato novo**: não volte para elas.
-- **Na TV** os botões não aparecem: a maioria das TVs não tem seletor de arquivos. O mesmo vale para qualquer aparelho sem ele.
+- **Na TV** os botões de exportar e importar não aparecem: a maioria das TVs não tem seletor de arquivos. O mesmo vale para qualquer aparelho sem ele.
+- **Sincronizar pela rede** (Ajustes): um aparelho escolhe **Receber** e mostra um PIN de 6 dígitos; o outro escolhe **Enviar** e digita o PIN.
+  Os dois ficam com a biblioteca juntada. A TV só recebe (mostra o PIN, não precisa digitar nada).
+  Não funciona em rede de visitantes nem com isolamento de clientes. Detalhes e limitações em [docs/sincronizacao.md](../docs/sincronizacao.md).
 - Formato e regras em [docs/formato-biblioteca.md](../docs/formato-biblioteca.md).
 
 ## Como gerar o APK
