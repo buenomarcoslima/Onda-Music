@@ -176,7 +176,7 @@ public sealed class PlayerService : ObservableBase
 
     void OnEnded()
     {
-        if (Repeat == 2) { Seek(0); _output?.Play(); return; }
+        if (Repeat == 2) { Seek(0); _output?.Play(); ResetListened(); return; }
         Advance(manual: false);
     }
 
@@ -226,7 +226,7 @@ public sealed class PlayerService : ObservableBase
         if (_current != null) _current.IsCurrent = false;
         Current = t;
         t.IsCurrent = true;
-        Onda.Core.History.Record(t);   // aba Início: "Tocou recentemente"
+        ResetListened();
         Error = null; IsLoading = true; LoadProgress = 0; Position = 0; Duration = t.Duration; IsPlaying = false;
         CloseAudio();
 
@@ -283,6 +283,27 @@ public sealed class PlayerService : ObservableBase
     void Tick()
     {
         if (_audio != null) Position = _audio.CurrentTime.TotalSeconds;
+        CountListened();
+    }
+
+    // ---- histórico: a faixa conta como ouvida depois de 30 s tocando (ou quase inteira, se for mais curta)
+    double _listened;
+    bool _counted;
+    DateTime _lastTick = DateTime.MinValue;
+
+    void ResetListened() { _listened = 0; _counted = false; _lastTick = DateTime.MinValue; }
+
+    void CountListened()
+    {
+        var now = DateTime.UtcNow;
+        double dt = (now - _lastTick).TotalSeconds;
+        _lastTick = now;
+        if (_counted || !IsPlaying || _current == null) return;
+        if (dt > 0 && dt < 2) _listened += dt;   // pausas e travadas não contam
+        double need = Duration > 0 ? Math.Min(30, Math.Max(1, Duration - 1)) : 30;
+        if (_listened < need) return;
+        _counted = true;
+        Onda.Core.History.RecordPlay(_current);   // aba Início: "Tocou recentemente", "Sua semana"
     }
 }
 

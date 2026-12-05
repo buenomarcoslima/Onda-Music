@@ -182,6 +182,22 @@
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                 </ItemsControl>
                             </StackPanel>
+                            <StackPanel x:Name="HomeWeekBox" Margin="0,14,0,0" Visibility="Collapsed">
+                                <TextBlock Text="Sua semana" FontSize="22" FontWeight="Bold"/>
+                                <TextBlock Text="As que você mais ouviu nos últimos 7 dias" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                                <ItemsControl x:Name="HomeWeek" Margin="-8,10,0,0"
+                                              ItemTemplate="{StaticResource TrackCardTemplate}" ButtonBase.Click="Home_Click">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel x:Name="HomeRediscoverBox" Margin="0,14,0,0" Visibility="Collapsed">
+                                <TextBlock Text="Redescubra" FontSize="22" FontWeight="Bold"/>
+                                <TextBlock Text="Favoritas que você não ouve há mais de um mês" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                                <ItemsControl x:Name="HomeRediscover" Margin="-8,10,0,0"
+                                              ItemTemplate="{StaticResource TrackCardTemplate}" ButtonBase.Click="Home_Click">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
                             <StackPanel x:Name="HomePlaylistsBox" Margin="0,14,0,0">
                                 <TextBlock Text="Suas playlists" FontSize="22" FontWeight="Bold"/>
                                 <ItemsControl x:Name="HomePlaylists" Margin="-8,10,0,0"

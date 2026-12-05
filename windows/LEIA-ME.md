@@ -14,6 +14,9 @@ A publicação é independente e não exige instalador. Configurações, playlis
 - **Qualidade de reprodução**: melhor áudio M4A/AAC disponível (até 256 kbps quando a fonte de áudio oferece), em cache local
   (limite configurável, padrão 1 GB); a próxima faixa é pré-carregada.
 - **Favoritos e playlists** locais (arquivo JSON, sem conta). Playlist online pode ser salva como playlist local.
+- **Início:** "Tocou recentemente", "Sua semana" (mais ouvidas nos últimos 7 dias) e "Redescubra" (favoritas sem tocar há mais
+  de um mês), calculados no próprio PC. Uma faixa conta como ouvida depois de 30 s tocando; o histórico (até 180 dias) vai junto ao
+  exportar e ao sincronizar ([detalhes](../docs/formato-biblioteca.md#histórico-de-reproduções)).
 - **Downloads** (ícone de seta): áudio *Original* (sem reconverter = melhor qualidade possível), MP3 (até 320), M4A, FLAC,
   WAV, Opus; ou vídeo MP4/MKV/WebM na resolução que preferir (as disponíveis são detectadas). Fila com progresso,
   cancelar, tentar de novo, mostrar na pasta.

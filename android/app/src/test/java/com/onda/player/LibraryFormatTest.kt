@@ -43,6 +43,7 @@ class LibraryFormatTest {
                 .append("  tombstones=").append(tombs(p.tombstones)).append('\n')
         }
         sb.append("playlistTombstones=").append(tombs(d.playlistTombstones)).append('\n')
+        sb.append("history=").append(d.history?.let(::histCanon) ?: "null").append('\n')
         return sb.toString()
     }
 
@@ -124,5 +125,68 @@ class LibraryFormatTest {
         val ms = LibraryFormat.parseIso("2026-03-04T05:06:07.089Z")
         assertEquals("2026-03-04T05:06:07.089Z", LibraryFormat.iso(ms))
         assertEquals(LibraryFormat.parseIso("2026-01-01T00:00:01Z"), LibraryFormat.parseIso("2026-01-01T00:00:01.000Z"))
+    }
+
+    // ---------------------------------------------------------------- histórico (Fase 6)
+
+    private fun histCanon(h: LibHistory): String {
+        val sb = StringBuilder()
+        h.tracks.values.sortedBy { it.id }.forEach { sb.append("track ").append(it.id).append('|').append(it.title).append('|')
+            .append(it.channel).append('|').append(it.duration).append('\n') }
+        h.plays.sortedBy { it.key }.forEach { sb.append("play ").append(it.trackId).append('|').append(it.playedAt).append('|')
+            .append(it.deviceId).append('\n') }
+        return sb.toString()
+    }
+
+    private fun hist(name: String) = JSONObject(File(dir("historico"), "$name.json").readText())
+    private fun readHist(o: JSONObject) =
+        LibraryFormat.parse(JSONObject().put("format", "onda-library").put("history", o).toString(), "x", 0).first.history!!
+    private fun ids(l: List<LibTrack>) = l.map { it.id }
+    private fun strings(a: JSONArray) = (0 until a.length()).map { a.getString(it) }
+
+    @Test fun consultasDoInicio() {
+        val c = hist("consultas")
+        val now = LibraryFormat.parseIso(c.getString("agora"))
+        val h = readHist(c.getJSONObject("historico"))
+        val favs = LibraryFormat.parse(JSONObject().put("format", "onda-library")
+            .put("favorites", JSONObject().put("items", c.getJSONArray("favoritos"))).toString(), "x", 0).first.favorites
+        assertEquals(strings(c.getJSONArray("recentes")), ids(LibraryFormat.recent(h)))
+        assertEquals(strings(c.getJSONArray("semana")), ids(LibraryFormat.weekTop(h, now)))
+        assertEquals(strings(c.getJSONArray("redescubra")), ids(LibraryFormat.rediscover(favs, h, now)))
+    }
+
+    @Test fun migracaoDoHistorico() {
+        for (caso in listOf("historico-pc-v1", "historico-android-v1")) {
+            val c = hist(caso)
+            val (h, migrated) = LibraryFormat.parseHistoryFile(c.get("antigo").toString(), c.getString("deviceId"),
+                LibraryFormat.parseIso(c.getString("agora")))
+            assertTrue(caso, migrated)
+            assertEquals(caso, histCanon(readHist(c.getJSONObject("esperado"))), histCanon(h))
+            val (again, m2) = LibraryFormat.parseHistoryFile(LibraryFormat.serializeHistoryFile(h, "pc-a"), "x", 0)
+            assertFalse(m2)
+            assertEquals(histCanon(h), histCanon(again))
+        }
+    }
+
+    @Test fun podaDoHistorico() {
+        val now = LibraryFormat.parseIso("2027-06-01T00:00:00Z")
+        val day = 24L * 60 * 60 * 1000
+        val h = LibHistory()
+        h.tracks["velha"] = LibTrack("velha"); h.tracks["nova"] = LibTrack("nova")
+        h.plays.add(LibPlay("velha", now - 181 * day, "pc-a"))
+        for (i in 0 until LibraryFormat.HISTORY_MAX_COUNT + 10) h.plays.add(LibPlay("nova", now - i * 1000L, "pc-a"))
+        LibraryFormat.pruneHistory(h, now)
+        assertEquals(LibraryFormat.HISTORY_MAX_COUNT, h.plays.size)
+        assertFalse(h.plays.any { it.trackId == "velha" })
+        assertFalse("velha" in h.tracks)
+        assertEquals(now, h.plays.maxOf { it.playedAt })
+    }
+
+    @Test fun resumoContaReproducoesNovas() {
+        val c = JSONObject(File(dir("casos"), "16-historico-uniao.json").readText())
+        val local = doc(c.getJSONObject("local"))
+        val s = LibraryFormat.diff(local, LibraryFormat.merge(local, doc(c.getJSONObject("importado"))))
+        assertEquals(2, s.playsAdded)
+        assertTrue(s.changed)
     }
 }

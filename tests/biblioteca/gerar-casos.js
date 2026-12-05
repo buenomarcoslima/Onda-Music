@@ -106,3 +106,61 @@ for (const [nome, antigo] of Object.entries(migracoes))
   fs.writeFileSync(path.join(dirMig, nome + '.json'),
     JSON.stringify({ descricao: 'Migração do formato antigo: ' + nome, agora: AGORA, deviceId: dev, antigo, esperado: esperadoMigrado }, null, 2) + '\n');
 console.log(Object.keys(migracoes).length + ' casos de migração gerados em ' + dirMig);
+
+// ---------------------------------------------------------------- histórico de reproduções (Fase 6)
+// Junção: união por (faixa, data, aparelho). Consultas: "Tocou recentemente", "Sua semana" e "Redescubra".
+const play = (trackId, playedAt, deviceId) => ({ trackId, playedAt, deviceId });
+const hist = (tracks, plays) => ({ tracks, plays });
+const comHist = (d, h) => Object.assign({}, d, { history: h });
+
+const casosHist = {
+  '16-historico-uniao': ['Histórico: reproduções dos dois lados se somam; a mesma reprodução não duplica',
+    comHist(doc('pc-a'), hist([tr('a', 'A')], [play('a', T1, 'pc-a')])),
+    comHist(doc('android-b'), hist([tr('a', 'A'), tr('b', 'B')], [play('a', T1, 'pc-a'), play('b', T2, 'android-b'), play('a', T3, 'android-b')])),
+    comHist(doc('pc-a'), hist([tr('a', 'A'), tr('b', 'B')], [play('a', T1, 'pc-a'), play('b', T2, 'android-b'), play('a', T3, 'android-b')]))],
+  '17-historico-so-de-um-lado': ['Histórico só no arquivo importado: entra inteiro',
+    doc('pc-a', [it('f', 'F', T1, T1, 'pc-a')]),
+    comHist(doc('android-b'), hist([tr('b', 'B')], [play('b', T2, 'android-b')])),
+    comHist(doc('pc-a', [it('f', 'F', T1, T1, 'pc-a')]), hist([tr('b', 'B')], [play('b', T2, 'android-b')]))],
+};
+for (const [nome, [descricao, local, importado, esperado]] of Object.entries(casosHist))
+  fs.writeFileSync(path.join(dir, nome + '.json'), JSON.stringify({ descricao, local, importado, esperado }, null, 2) + '\n');
+console.log(Object.keys(casosHist).length + ' casos de histórico gerados em ' + dir);
+
+const dirHist = path.join(__dirname, 'historico');
+fs.mkdirSync(dirHist, { recursive: true });
+const AGORA_H = '2026-03-01T12:00:00Z';
+const atras = (dias, seg = 0) => new Date(Date.parse(AGORA_H) - dias * 86400000 - seg * 1000).toISOString().replace('.000Z', 'Z');
+const consultas = {
+  descricao: 'Consultas do Início. Sua semana: mais tocadas nos últimos 7 dias (empate: tocada mais recentemente). ' +
+    'Redescubra: favoritas sem tocar há 30 dias (nunca tocada conta desde que virou favorita), da mais esquecida para a menos. ' +
+    'Recentes: faixas distintas, da última reprodução para trás.',
+  agora: AGORA_H,
+  historico: hist(['x', 'y', 'z', 'w', 'f1', 'f3'].map(id => tr(id, id.toUpperCase())), [
+    play('x', atras(1), 'pc-a'), play('x', atras(2), 'pc-a'), play('x', atras(3), 'android-b'),
+    play('y', atras(0, 3600), 'pc-a'), play('y', atras(5), 'pc-a'),
+    play('z', atras(6), 'pc-a'), play('z', atras(6, 1), 'pc-a'),
+    play('w', atras(10), 'pc-a'),
+    play('f1', atras(40), 'pc-a'),
+    play('f3', atras(2, 60), 'pc-a'),
+  ]),
+  favoritos: [it('f1', 'F1', atras(90), atras(90), 'pc-a'), it('f2', 'F2', atras(60), atras(60), 'pc-a'),
+              it('f3', 'F3', atras(90), atras(90), 'pc-a'), it('f4', 'F4', atras(5), atras(5), 'pc-a')],
+  recentes: ['y', 'x', 'f3', 'z', 'w', 'f1'],
+  semana: ['x', 'y', 'z', 'f3'],
+  redescubra: ['f2', 'f1'],
+};
+fs.writeFileSync(path.join(dirHist, 'consultas.json'), JSON.stringify(consultas, null, 2) + '\n');
+
+// Arquivo antigo do histórico (só as últimas faixas, sem datas): cada faixa vira uma reprodução "agora",
+// escalonada por milissegundo para manter a ordem (a primeira do arquivo é a mais recente).
+const msH = (d) => new Date(Date.parse(AGORA) - d).toISOString().replace('.000Z', 'Z');
+const esperadoHist = hist([tr('r1', 'R1'), tr('r2', 'R2')], [play('r1', msH(0), dev), play('r2', msH(1), dev)]);
+const migHist = {
+  'historico-pc-v1': { Version: 1, Recent: [t1('r1', 'R1'), t1('r2', 'R2'), t1('r1', 'R1')] },
+  'historico-android-v1': [tr('r1', 'R1'), tr('r2', 'R2')],
+};
+for (const [nome, antigo] of Object.entries(migHist))
+  fs.writeFileSync(path.join(dirHist, nome + '.json'),
+    JSON.stringify({ descricao: 'Migração do histórico antigo: ' + nome, agora: AGORA, deviceId: dev, antigo, esperado: esperadoHist }, null, 2) + '\n');
+console.log('consultas e ' + Object.keys(migHist).length + ' migrações de histórico gerados em ' + dirHist);

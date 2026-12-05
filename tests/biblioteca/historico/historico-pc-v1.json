@@ -1,0 +1,56 @@
+{
+  "descricao": "Migração do histórico antigo: historico-pc-v1",
+  "agora": "2026-01-01T00:00:10Z",
+  "deviceId": "pc-a",
+  "antigo": {
+    "Version": 1,
+    "Recent": [
+      {
+        "Id": "r1",
+        "Title": "R1",
+        "Channel": "Canal",
+        "Duration": 100
+      },
+      {
+        "Id": "r2",
+        "Title": "R2",
+        "Channel": "Canal",
+        "Duration": 100
+      },
+      {
+        "Id": "r1",
+        "Title": "R1",
+        "Channel": "Canal",
+        "Duration": 100
+      }
+    ]
+  },
+  "esperado": {
+    "tracks": [
+      {
+        "id": "r1",
+        "title": "R1",
+        "channel": "Canal",
+        "duration": 100
+      },
+      {
+        "id": "r2",
+        "title": "R2",
+        "channel": "Canal",
+        "duration": 100
+      }
+    ],
+    "plays": [
+      {
+        "trackId": "r1",
+        "playedAt": "2026-01-01T00:00:10Z",
+        "deviceId": "pc-a"
+      },
+      {
+        "trackId": "r2",
+        "playedAt": "2026-01-01T00:00:09.999Z",
+        "deviceId": "pc-a"
+      }
+    ]
+  }
+}

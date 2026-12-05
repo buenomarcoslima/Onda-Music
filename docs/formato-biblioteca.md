@@ -114,11 +114,44 @@ Se o arquivo não puder ser lido, ele é copiado para `library.json.corrompido` 
   muito errada, as alterações dele podem vencer ou perder indevidamente.
 - **Versões antigas do app não leem o formato 2.** Depois de atualizar, não volte para uma versão anterior.
   Se precisar, o arquivo antigo está em `library.v1.bak.json`.
-- O histórico ("Tocou recentemente") não faz parte da biblioteca.
+- O histórico só pode ser limpo pelo tempo (180 dias) ou pelo limite de 5.000; ainda não há botão para apagá-lo.
+
+## Histórico de reproduções
+
+Fica num arquivo próprio, `history.json`, ao lado do `library.json` (assim a biblioteca não é regravada a cada música).
+Ao **exportar** e ao **sincronizar pela rede**, ele vai junto, na chave `history` do arquivo da biblioteca:
+
+```json
+"history": {
+  "tracks": [ { "id": "abc123", "title": "Nome da faixa", "channel": "Artista", "duration": 215 } ],
+  "plays": [ { "trackId": "abc123", "playedAt": "2026-12-05T18:00:00.000Z", "deviceId": "pc-3f9a1c0b7d2e" } ]
+}
+```
+
+O `history.json` tem o mesmo conteúdo, com `"format": "onda-history"`, `"schemaVersion": 2` e `deviceId` no topo.
+
+- **O que conta como reprodução:** a faixa tocou **30 segundos** (somando o tempo tocando, sem contar pausas),
+  ou quase até o fim, se for mais curta. Repetir a mesma faixa conta de novo. Faixas puladas antes disso não contam.
+- **Junção:** união das reproduções; uma reprodução é a mesma se tiver a mesma faixa, data e aparelho (não duplica).
+  Não há exclusão de reproduções, então não há tombstones. Os dados da faixa locais têm preferência.
+- **Limite:** reproduções dos últimos **180 dias**, no máximo **5.000** (ficam as mais novas). Faixas sem reprodução saem.
+- **Migração:** o histórico antigo (só as últimas 12 faixas, sem data) vira uma reprodução de cada faixa no momento
+  da migração, mantendo a ordem. O arquivo antigo fica em `history.v1.bak.json`.
+- Quem abrir o arquivo exportado ou usar a TV sincronizada vê o que foi ouvido nos outros aparelhos.
+
+### Seções do Início (calculadas no próprio aparelho)
+
+- **Tocou recentemente:** até 12 faixas distintas, da última reprodução para trás.
+- **Sua semana:** até 10 faixas mais tocadas nos últimos 7 dias; empate: a tocada mais recentemente.
+- **Redescubra:** até 10 favoritas sem tocar há mais de 30 dias. Uma favorita nunca tocada conta desde quando virou favorita.
+  Primeiro as mais esquecidas.
+
+As seções somam os aparelhos sincronizados. Uma seção vazia não aparece.
 
 ## Testes
 
-- Casos compartilhados: `tests/biblioteca/casos/*.json` (junção) e `tests/biblioteca/migracao/*.json`.
+- Casos compartilhados: `tests/biblioteca/casos/*.json` (junção), `tests/biblioteca/migracao/*.json` e
+  `tests/biblioteca/historico/*.json` (consultas do Início e migração do histórico).
   Gerados por `node tests/biblioteca/gerar-casos.js`.
 - PC: `dotnet test` em `tests/Onda.Tests`.
 - Android: `gradlew :app:testDebugUnitTest` em `android/`.

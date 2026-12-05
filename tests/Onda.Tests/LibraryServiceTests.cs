@@ -143,6 +143,33 @@ public class LibraryServiceTests
         Assert.Equal(AppSettings.Current.DeviceId, doc.DeviceId);
     }
 
+    [Fact]
+    public void HistoricoVaiJuntoAoExportarEImportar()
+    {
+        var svc = Fresh();
+        History.Canonicalize = svc.Canon;
+        History.RecordPlay(T("h1"));
+        Assert.Equal("h1", History.Recent.First().Id);
+
+        var exported = LibraryFormat.Parse(svc.ExportJson(), "x", 0, out _);
+        Assert.Contains(exported.History!.Plays, p => p.TrackId == "h1" && p.DeviceId == AppSettings.Current.DeviceId);
+        svc.SaveNow();   // o library.json do disco não leva o histórico (ele fica em history.json)
+        Assert.Null(LibraryFormat.Parse(File.ReadAllText(AppPaths.LibraryFile), "x", 0, out _).History);
+
+        // Outro aparelho ouviu "h2" mais tarde: entra no histórico e conta no resumo.
+        long later = LibraryFormat.NowMs() + 60_000;
+        exported.DeviceId = "android-outro";
+        exported.History.Tracks["h2"] = new LibTrack { Id = "h2", Title = "H2" };
+        exported.History.Plays.Add(new LibPlay { TrackId = "h2", PlayedAt = later, DeviceId = "android-outro" });
+        var file = Path.Combine(DataDir, "com-historico.json");
+        File.WriteAllText(file, LibraryFormat.Serialize(exported));
+        var s = svc.Import(file);
+        Assert.Equal(1, s.PlaysAdded);
+        Assert.Equal(new[] { "h2", "h1" }, History.Recent.Take(2).Select(t => t.Id));
+        Assert.Contains("onda-history", File.ReadAllText(Path.Combine(DataDir, "history.json")));
+        Assert.False(svc.Import(file).Changed);   // de novo: nada muda
+    }
+
     static string Root()
     {
         var d = new DirectoryInfo(AppContext.BaseDirectory);

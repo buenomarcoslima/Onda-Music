@@ -222,6 +222,10 @@ fun HomeScreen() {
         if (h < 12) "Bom dia" else if (h < 18) "Boa tarde" else "Boa noite"
     }
     val recent = History.recent.toList()
+    val historyVersion = History.version
+    val favCount = Library.favorites.size
+    val week = remember(historyVersion) { History.weekTop() }
+    val again = remember(historyVersion, favCount) { History.rediscover(Library.buildDoc().favorites) }
     val playlists = Library.playlists.toList()
     val tiles = ArrayList<Tile>()
     tiles.add(Tile("Favoritos", null, true) { LibState.openKey = "fav"; Nav.tab = Tab.Library })
@@ -248,6 +252,9 @@ fun HomeScreen() {
                 }
             }
         }
+        // Tudo calculado aqui mesmo, a partir do histórico local.
+        trackRow("Sua semana", "As que você mais ouviu nos últimos 7 dias", week, "w_", cardSize)
+        trackRow("Redescubra", "Favoritas que você não ouve há mais de um mês", again, "d_", cardSize)
         if (playlists.isNotEmpty()) {
             item { SectionTitle("Suas playlists") }
             item {
@@ -266,6 +273,26 @@ fun HomeScreen() {
                 Button(onClick = { Nav.tab = Tab.Search }, modifier = Modifier.padding(horizontal = 16.dp).focusRing(RoundedCornerShape(50))) {
                     Icon(Icons.Rounded.Search, null); Spacer(Modifier.width(8.dp)); Text("Buscar")
                 }
+            }
+        }
+    }
+}
+
+/** Seção do Início com uma fileira de faixas; tocar uma faixa toca a fileira a partir dela. Não aparece se estiver vazia. */
+private fun androidx.compose.foundation.lazy.LazyListScope.trackRow(
+    title: String, subtitle: String, list: List<Track>, keyPrefix: String, cardSize: Dp,
+) {
+    if (list.isEmpty()) return
+    item {
+        Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Pal.TextC,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp))
+        MutedText(subtitle, Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp))
+    }
+    item {
+        LazyRow(contentPadding = PaddingValues(horizontal = 10.dp)) {
+            itemsIndexed(list, key = { _, t -> keyPrefix + t.id }) { i, t ->
+                CoverCard(t.title, t.channel, cardSize, onClick = { Player.playList(list, i) },
+                    thumb = t.thumb, highlight = Player.current?.id == t.id)
             }
         }
     }

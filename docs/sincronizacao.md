@@ -1,7 +1,8 @@
 # Sincronização da biblioteca pela rede (Wi-Fi com PIN)
 
 Junta a biblioteca de dois aparelhos na mesma rede local, sem nuvem e sem conta.
-O resultado é o mesmo de exportar num aparelho e importar no outro, nos dois sentidos, numa operação só
+O resultado é o mesmo de exportar num aparelho e importar no outro, nos dois sentidos, numa operação só.
+Vão favoritos, playlists e o histórico de reproduções
 (regras da junção em [formato-biblioteca.md](formato-biblioteca.md)).
 
 - **PC e celular/tablet:** podem **Receber** e **Enviar**.
@@ -35,7 +36,8 @@ Onde fica: **Configurações → Sincronizar pela rede** (PC) e **Ajustes → Si
   Alguém na mesma rede que capture os pacotes de uma sincronização consegue testar todos no próprio computador
   (em segundos ou minutos) e então ler a biblioteca trocada. O limite de 3 tentativas e 2 minutos protege
   só contra quem tenta adivinhar **ao vivo**. Prefira redes de casa; evite redes públicas.
-- O conteúdo trocado é só a biblioteca (favoritos e playlists: IDs, títulos, canais, durações). Nada de senhas.
+- O conteúdo trocado é só a biblioteca: favoritos, playlists e histórico de reproduções (IDs, títulos, canais, durações e
+  quando cada faixa foi ouvida). Nada de senhas.
 - Quem está na rede pode ver que há um Onda esperando a sincronização (as portas ficam abertas enquanto a tela Receber está aberta)
   e pode, com 3 tentativas erradas, forçar a troca do PIN.
 - O relógio de cada aparelho decide qual alteração é mais nova (como na importação).

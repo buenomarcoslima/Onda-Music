@@ -1,0 +1,119 @@
+{
+  "descricao": "Histórico: reproduções dos dois lados se somam; a mesma reprodução não duplica",
+  "local": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [],
+    "playlistTombstones": [],
+    "history": {
+      "tracks": [
+        {
+          "id": "a",
+          "title": "A",
+          "channel": "Canal",
+          "duration": 100
+        }
+      ],
+      "plays": [
+        {
+          "trackId": "a",
+          "playedAt": "2026-01-01T00:00:01Z",
+          "deviceId": "pc-a"
+        }
+      ]
+    }
+  },
+  "importado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "android-b",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [],
+    "playlistTombstones": [],
+    "history": {
+      "tracks": [
+        {
+          "id": "a",
+          "title": "A",
+          "channel": "Canal",
+          "duration": 100
+        },
+        {
+          "id": "b",
+          "title": "B",
+          "channel": "Canal",
+          "duration": 100
+        }
+      ],
+      "plays": [
+        {
+          "trackId": "a",
+          "playedAt": "2026-01-01T00:00:01Z",
+          "deviceId": "pc-a"
+        },
+        {
+          "trackId": "b",
+          "playedAt": "2026-01-01T00:00:02Z",
+          "deviceId": "android-b"
+        },
+        {
+          "trackId": "a",
+          "playedAt": "2026-01-01T00:00:03Z",
+          "deviceId": "android-b"
+        }
+      ]
+    }
+  },
+  "esperado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [],
+    "playlistTombstones": [],
+    "history": {
+      "tracks": [
+        {
+          "id": "a",
+          "title": "A",
+          "channel": "Canal",
+          "duration": 100
+        },
+        {
+          "id": "b",
+          "title": "B",
+          "channel": "Canal",
+          "duration": 100
+        }
+      ],
+      "plays": [
+        {
+          "trackId": "a",
+          "playedAt": "2026-01-01T00:00:01Z",
+          "deviceId": "pc-a"
+        },
+        {
+          "trackId": "b",
+          "playedAt": "2026-01-01T00:00:02Z",
+          "deviceId": "android-b"
+        },
+        {
+          "trackId": "a",
+          "playedAt": "2026-01-01T00:00:03Z",
+          "deviceId": "android-b"
+        }
+      ]
+    }
+  }
+}

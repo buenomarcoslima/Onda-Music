@@ -112,17 +112,18 @@ object Library {
     // ---------------------------------------------------------------- exportar / importar
 
     /** Texto do arquivo de exportação. */
-    fun exportJson(): String = LibraryFormat.serialize(prunedDoc())
+    fun exportJson(): String = LibraryFormat.serialize(prunedDoc().also { it.history = History.snapshot() })
 
     /** Junta a biblioteca do arquivo com a deste aparelho (nunca substitui). Lança [NotALibraryException] se não for uma. */
     fun importJson(text: String): MergeSummary {
         val (imported, _) = LibraryFormat.parse(text, "importado", now())
-        val before = buildDoc()
+        val before = buildDoc().also { it.history = History.snapshot() }
         val merged = LibraryFormat.merge(before, imported)
         LibraryFormat.prune(merged, now())
         val summary = LibraryFormat.diff(before, merged)
         apply(merged)
         save()
+        if (summary.playsAdded > 0) merged.history?.let { History.replace(it) }
         return summary
     }
 

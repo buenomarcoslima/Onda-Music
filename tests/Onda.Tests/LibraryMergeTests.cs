@@ -47,9 +47,18 @@ public class LibraryMergeTests
                 ["id"] = p.Id, ["name"] = p.Name, ["createdAt"] = p.CreatedAt, ["updatedAt"] = p.UpdatedAt, ["deviceId"] = p.DeviceId,
                 ["items"] = Items(p.Items), ["tombstones"] = Tombs(p.Tombstones)
             }).ToArray()),
-            ["playlistTombstones"] = Tombs(d.PlaylistTombstones)
+            ["playlistTombstones"] = Tombs(d.PlaylistTombstones),
+            ["history"] = d.History == null ? null : HistCanon(d.History)
         }.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
+
+    static JsonObject HistCanon(LibHistory h) => new()
+    {
+        ["tracks"] = new JsonArray(h.Tracks.Values.OrderBy(t => t.Id, StringComparer.Ordinal)
+            .Select(t => (JsonNode)new JsonObject { ["id"] = t.Id, ["title"] = t.Title, ["channel"] = t.Channel, ["duration"] = t.Duration }).ToArray()),
+        ["plays"] = new JsonArray(h.Plays.OrderBy(p => p.Key, StringComparer.Ordinal)
+            .Select(p => (JsonNode)new JsonObject { ["trackId"] = p.TrackId, ["playedAt"] = p.PlayedAt, ["deviceId"] = p.DeviceId }).ToArray())
+    };
 
     [Theory]
     [MemberData(nameof(Casos))]
@@ -131,5 +140,67 @@ public class LibraryMergeTests
         Assert.Equal(1, s.PlaylistsRemoved);
         Assert.Equal(1, s.TracksRemoved);
         Assert.Equal(0, s.FavoritesAdded);
+    }
+
+    // ---------------------------------------------------------------- histórico (Fase 6)
+
+    static JsonNode Hist(string name) => JsonNode.Parse(File.ReadAllText(Path.Combine(Dir("historico"), name + ".json")))!;
+    static LibHistory ReadHist(JsonNode n) => LibraryFormat.Parse(new JsonObject
+        { ["format"] = "onda-library", ["schemaVersion"] = 2, ["history"] = n.DeepClone() }.ToJsonString(), "x", 0, out _).History!;
+    static string[] Ids(IEnumerable<LibTrack> l) => l.Select(t => t.Id).ToArray();
+
+    [Fact]
+    public void ConsultasDoInicio()
+    {
+        var c = Hist("consultas");
+        long now = LibraryFormat.ParseIso((string)c["agora"]!);
+        var h = ReadHist(c["historico"]!);
+        var favs = LibraryFormat.Parse(new JsonObject { ["format"] = "onda-library", ["favorites"] = new JsonObject { ["items"] = c["favoritos"]!.DeepClone() } }.ToJsonString(), "x", 0, out _).Favorites;
+        Assert.Equal(c["recentes"]!.AsArray().Select(x => (string)x!), Ids(LibraryFormat.Recent(h)));
+        Assert.Equal(c["semana"]!.AsArray().Select(x => (string)x!), Ids(LibraryFormat.WeekTop(h, now)));
+        Assert.Equal(c["redescubra"]!.AsArray().Select(x => (string)x!), Ids(LibraryFormat.Rediscover(favs, h, now)));
+    }
+
+    [Theory]
+    [InlineData("historico-pc-v1")]
+    [InlineData("historico-android-v1")]
+    public void MigracaoDoHistorico(string caso)
+    {
+        var c = Hist(caso);
+        var h = LibraryFormat.ParseHistoryFile(c["antigo"]!.ToJsonString(), (string)c["deviceId"]!, LibraryFormat.ParseIso((string)c["agora"]!), out var migrated);
+        Assert.True(migrated);
+        Assert.Equal(HistCanon(ReadHist(c["esperado"]!)).ToJsonString(), HistCanon(h).ToJsonString());
+        // Gravar e ler de novo não muda nada.
+        var again = LibraryFormat.ParseHistoryFile(LibraryFormat.SerializeHistoryFile(h, "pc-a"), "x", 0, out var m2);
+        Assert.False(m2);
+        Assert.Equal(HistCanon(h).ToJsonString(), HistCanon(again).ToJsonString());
+    }
+
+    [Fact]
+    public void PodaDoHistorico()
+    {
+        long now = LibraryFormat.ParseIso("2027-06-01T00:00:00Z");
+        long day = 24L * 60 * 60 * 1000;
+        var h = new LibHistory();
+        h.Tracks["velha"] = new LibTrack { Id = "velha" };
+        h.Tracks["nova"] = new LibTrack { Id = "nova" };
+        h.Plays.Add(new LibPlay { TrackId = "velha", PlayedAt = now - 181 * day, DeviceId = "pc-a" });
+        for (int i = 0; i < LibraryFormat.HistoryMaxCount + 10; i++)
+            h.Plays.Add(new LibPlay { TrackId = "nova", PlayedAt = now - i * 1000, DeviceId = "pc-a" });
+        LibraryFormat.PruneHistory(h, now);
+        Assert.Equal(LibraryFormat.HistoryMaxCount, h.Plays.Count);
+        Assert.DoesNotContain(h.Plays, p => p.TrackId == "velha");
+        Assert.False(h.Tracks.ContainsKey("velha"));                    // faixa sem reprodução sai
+        Assert.Equal(now, h.Plays.Max(p => p.PlayedAt));                 // ficam as mais novas
+    }
+
+    [Fact]
+    public void ResumoContaReproducoesNovas()
+    {
+        var c = JsonNode.Parse(File.ReadAllText(Path.Combine(Dir("casos"), "16-historico-uniao.json")))!;
+        var local = Doc(c["local"]);
+        var s = LibraryFormat.Diff(local, LibraryFormat.Merge(local, Doc(c["importado"])));
+        Assert.Equal(2, s.PlaysAdded);
+        Assert.True(s.Changed);
     }
 }

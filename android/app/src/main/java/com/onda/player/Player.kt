@@ -21,6 +21,43 @@ object Player {
     private var failStreak = 0
     private var lastRecorded: String? = null
 
+    // ---- histórico: a faixa conta como ouvida depois de 30 s tocando (ou quase inteira, se for mais curta).
+    // Mede o tempo pelos eventos de tocar/pausar; um único aviso agendado confere quando chega a hora.
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var listenedMs = 0L
+    private var playingSince = 0L     // 0 = parado
+    private var counted = false
+    private var listening: Track? = null
+    private val checkListened = Runnable { checkListened() }
+
+    private fun now() = android.os.SystemClock.elapsedRealtime()
+    private fun listenedTotal() = listenedMs + if (playingSince > 0) now() - playingSince else 0
+    private fun needMs(t: Track) = if (t.duration > 0) minOf(30_000L, maxOf(1_000L, t.duration * 1000L - 1000L)) else 30_000L
+
+    private fun startListening(t: Track) {
+        listening = t; listenedMs = 0; counted = false
+        playingSince = if (isPlaying) now() else 0
+        scheduleCheck()
+    }
+
+    private fun onPlayingChanged(playing: Boolean) {
+        if (playing) { if (playingSince == 0L) playingSince = now() }
+        else if (playingSince > 0) { listenedMs += now() - playingSince; playingSince = 0 }
+        scheduleCheck()
+    }
+
+    private fun scheduleCheck() {
+        handler.removeCallbacks(checkListened)
+        val t = listening ?: return
+        if (!counted && playingSince > 0) handler.postDelayed(checkListened, maxOf(0L, needMs(t) - listenedTotal()))
+    }
+
+    private fun checkListened() {
+        val t = listening ?: return
+        if (counted) return
+        if (listenedTotal() >= needMs(t)) { counted = true; History.recordPlay(t) } else scheduleCheck()
+    }
+
     var current by mutableStateOf<Track?>(null); private set
     var isPlaying by mutableStateOf(false); private set
     var buffering by mutableStateOf(false); private set
@@ -32,13 +69,19 @@ object Player {
     private val listener = object : M3Player.Listener {
         override fun onIsPlayingChanged(playing: Boolean) {
             isPlaying = playing
+            onPlayingChanged(playing)
             if (playing) { failStreak = 0; error = null }
         }
         override fun onPlaybackStateChanged(state: Int) {
             buffering = state == M3Player.STATE_BUFFERING
             syncCurrent()
         }
-        override fun onMediaItemTransition(item: MediaItem?, reason: Int) { error = null; syncCurrent() }
+        override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
+            error = null
+            // Repetir a mesma faixa conta como outra reprodução.
+            if (reason == M3Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) lastRecorded = null
+            syncCurrent()
+        }
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) { syncCurrent() }
         override fun onShuffleModeEnabledChanged(on: Boolean) { shuffle = on; Prefs.shuffle = on; syncCurrent() }
         override fun onRepeatModeChanged(mode: Int) {
@@ -82,7 +125,7 @@ object Player {
         val id = c.currentMediaItem?.mediaId
         current = id?.let { known[it] }
         current?.let { t ->
-            if (t.id != lastRecorded) { lastRecorded = t.id; History.record(t) }
+            if (t.id != lastRecorded) { lastRecorded = t.id; startListening(t) }
         }
         hasNext = c.hasNextMediaItem() || c.repeatMode != M3Player.REPEAT_MODE_OFF
     }

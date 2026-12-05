@@ -10,7 +10,7 @@ using Track = Onda.Core.Track;
 
 namespace Onda;
 
-// Aba Início (saudação, atalhos, "Tocou recentemente" e "Suas playlists").
+// Aba Início (saudação, atalhos, "Tocou recentemente", "Sua semana", "Redescubra" e "Suas playlists").
 public partial class MainWindow
 {
     void InitHome()
@@ -19,6 +19,8 @@ public partial class MainWindow
         HomePlaylists.ItemsSource = App.Library.Playlists;
         History.Recent.CollectionChanged += OnHomeSourcesChanged;
         App.Library.Playlists.CollectionChanged += OnHomeSourcesChanged;
+        App.Library.Favorites.CollectionChanged += OnHomeSourcesChanged;
+        History.Changed += OnHistoryChanged;
         HomeShortcuts.SizeChanged += (_, _) => UpdateShortcutColumns();
     }
 
@@ -26,6 +28,13 @@ public partial class MainWindow
     {
         History.Recent.CollectionChanged -= OnHomeSourcesChanged;
         App.Library.Playlists.CollectionChanged -= OnHomeSourcesChanged;
+        App.Library.Favorites.CollectionChanged -= OnHomeSourcesChanged;
+        History.Changed -= OnHistoryChanged;
+    }
+
+    void OnHistoryChanged()
+    {
+        if (ViewHome.Visibility == Visibility.Visible) RefreshHome();
     }
 
     void OnHomeSourcesChanged(object? s, NotifyCollectionChangedEventArgs e)
@@ -43,6 +52,14 @@ public partial class MainWindow
         bool hasRecent = History.Recent.Count > 0;
         bool hasPlaylists = App.Library.Playlists.Count > 0;
         HomeRecentBox.Visibility = hasRecent ? Visibility.Visible : Visibility.Collapsed;
+
+        // Tudo calculado aqui mesmo, a partir do histórico local.
+        var week = History.WeekTop();
+        HomeWeek.ItemsSource = week;
+        HomeWeekBox.Visibility = week.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var again = History.Rediscover(App.Library.BuildDoc().Favorites);
+        HomeRediscover.ItemsSource = again;
+        HomeRediscoverBox.Visibility = again.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         HomePlaylistsBox.Visibility = hasPlaylists ? Visibility.Visible : Visibility.Collapsed;
         HomeEmpty.Visibility = !hasRecent && !hasPlaylists && App.Library.Favorites.Count == 0
             ? Visibility.Visible : Visibility.Collapsed;
@@ -125,7 +142,8 @@ public partial class MainWindow
         switch (b.DataContext)
         {
             case Track t:
-                var list = History.Recent.ToList();   // cópia: tocar reordena o histórico
+                // A fila é a própria seção clicada (cópia: tocar reordena o histórico).
+                var list = ((sender as ItemsControl)?.ItemsSource as System.Collections.Generic.IEnumerable<Track>)?.ToList() ?? History.Recent.ToList();
                 _p.PlayQueue(list, Math.Max(0, list.FindIndex(x => x.Id == t.Id)));
                 break;
             case Playlist pl:

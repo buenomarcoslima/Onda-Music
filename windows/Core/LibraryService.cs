@@ -308,7 +308,7 @@ public sealed class LibraryService
         return doc;
     }
 
-    static void WriteAtomic(string path, string text)
+    internal static void WriteAtomic(string path, string text)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var tmp = path + ".tmp";
@@ -339,8 +339,13 @@ public sealed class LibraryService
     /// <summary>Grava uma cópia da biblioteca (formato 2) no caminho escolhido.</summary>
     public void Export(string path) => WriteAtomic(path, ExportJson());
 
-    /// <summary>A biblioteca no formato 2, como texto (arquivo exportado ou sincronização pela rede).</summary>
-    public string ExportJson() => LibraryFormat.Serialize(BuildPrunedDoc());
+    /// <summary>A biblioteca no formato 2, com o histórico, como texto (arquivo exportado ou sincronização pela rede).</summary>
+    public string ExportJson()
+    {
+        var doc = BuildPrunedDoc();
+        doc.History = History.Snapshot();
+        return LibraryFormat.Serialize(doc);
+    }
 
     /// <summary>Junta o arquivo escolhido à biblioteca local. Nunca substitui. Devolve o resumo do que mudou.</summary>
     public MergeSummary Import(string path) => ImportJson(File.ReadAllText(path));
@@ -350,10 +355,12 @@ public sealed class LibraryService
     {
         var imported = LibraryFormat.Parse(json, "importado", Now, out _);
         var before = BuildDoc();
+        before.History = History.Snapshot();
         var merged = LibraryFormat.Merge(before, imported);
         var summary = LibraryFormat.Diff(before, merged);
         Apply(merged);
         SaveNow();
+        if (summary.PlaysAdded > 0) History.Replace(merged.History!);
         return summary;
     }
 }

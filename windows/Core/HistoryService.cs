@@ -1,71 +1,116 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 
 namespace Onda.Core;
 
-/// <summary>Últimas faixas tocadas (aba Início). Fica em history.json dentro de %LOCALAPPDATA%\Onda; sem nuvem.</summary>
+/// <summary>
+/// Histórico de reproduções (aba Início). Fica em history.json dentro de %LOCALAPPDATA%\Onda; sem nuvem.
+/// Cada faixa conta como ouvida depois de 30 s tocando. Vai junto ao exportar e ao sincronizar.
+/// Formato em docs/formato-biblioteca.md. Só deve ser usado na thread da interface.
+/// </summary>
 public static class History
 {
-    const int Max = 12;
+    static LibHistory _h = Load();
 
-    sealed class Dto
+    /// <summary>Troca a faixa pela mesma instância usada em favoritos/playlists (o coração fica sincronizado).</summary>
+    public static Func<Track, Track>? Canonicalize
     {
-        public int Version { get; set; } = 1;
-        public List<Track> Recent { get; set; } = new();
+        get => _canon;
+        set { _canon = value; Refresh(force: true); }
     }
+    static Func<Track, Track>? _canon;
 
-    static string FilePath => System.IO.Path.Combine(AppPaths.Root, "history.json");
+    /// <summary>"Tocou recentemente": mais recente primeiro.</summary>
+    public static ObservableCollection<Track> Recent { get; } = new(ToTracks(LibraryFormat.Recent(_h)));
 
-    /// <summary>Mais recente primeiro. Só deve ser alterada na thread da interface.</summary>
-    public static ObservableCollection<Track> Recent { get; } = Load();
+    /// <summary>O histórico mudou (reprodução nova ou importação).</summary>
+    public static event Action? Changed;
 
-    static ObservableCollection<Track> Load()
+    static string FilePath => Path.Combine(AppPaths.Root, "history.json");
+    static long Now => LibraryFormat.NowMs();
+
+    static LibHistory Load()
     {
-        var list = new ObservableCollection<Track>();
         try
         {
-            var dto = JsonStore.Load<Dto>(FilePath);
-            if (dto != null)
-                foreach (var t in dto.Recent)
-                {
-                    if (t == null || string.IsNullOrWhiteSpace(t.Id) || list.Any(x => x.Id == t.Id)) continue;
-                    list.Add(Canon(t));
-                    if (list.Count >= Max) break;
-                }
+            if (!File.Exists(FilePath)) return new LibHistory();
+            var h = LibraryFormat.ParseHistoryFile(File.ReadAllText(FilePath), AppSettings.Current.DeviceId, Now, out var migrated);
+            LibraryFormat.PruneHistory(h, Now);
+            if (migrated)
+            {
+                // Guarda o arquivo antigo antes de gravar no formato novo.
+                File.Copy(FilePath, Path.Combine(AppPaths.Root, "history.v1.bak.json"), true);
+                Write(h);
+            }
+            return h;
         }
-        catch (Exception ex) { AppPaths.Log("Histórico: " + ex.Message); }
-        return list;
+        catch (Exception ex)
+        {
+            AppPaths.Log("Histórico: " + ex.Message);
+            try { File.Copy(FilePath, FilePath + ".corrompido", true); } catch { }
+            return new LibHistory();
+        }
     }
 
-    // Reaproveita a mesma instância da faixa usada em favoritos/playlists (mantém o coração sincronizado).
-    static Track Canon(Track t)
+    static void Write(LibHistory h)
     {
-        try { return App.Library?.Canon(t) ?? t; }
-        catch { return t; }
+        try { LibraryService.WriteAtomic(FilePath, LibraryFormat.SerializeHistoryFile(h, AppSettings.Current.DeviceId)); }
+        catch (Exception ex) { AppPaths.Log("Histórico: falha ao salvar -> " + ex.Message); }
     }
 
-    public static void Record(Track t)
+    static Track ToTrack(LibTrack t)
+    {
+        var track = new Track { Id = t.Id, Title = t.Title, Channel = t.Channel, Duration = t.Duration };
+        try { return _canon?.Invoke(track) ?? track; }
+        catch { return track; }
+    }
+
+    static List<Track> ToTracks(IEnumerable<LibTrack> list) => list.Select(ToTrack).ToList();
+
+    static void Refresh(bool force = false)
+    {
+        var list = ToTracks(LibraryFormat.Recent(_h));
+        if (force || !list.Select(t => t.Id).SequenceEqual(Recent.Select(t => t.Id)))
+        {
+            Recent.Clear();
+            foreach (var t in list) Recent.Add(t);
+        }
+        Changed?.Invoke();
+    }
+
+    /// <summary>Registra uma reprodução (o player chama depois de 30 s tocando).</summary>
+    public static void RecordPlay(Track t)
     {
         if (t == null || string.IsNullOrWhiteSpace(t.Id)) return;
-        var existing = Recent.FirstOrDefault(x => x.Id == t.Id);
-        if (existing != null)
-        {
-            int i = Recent.IndexOf(existing);
-            if (i == 0 && ReferenceEquals(existing, t)) return;
-            Recent.RemoveAt(i);
-        }
-        Recent.Insert(0, t);
-        while (Recent.Count > Max) Recent.RemoveAt(Recent.Count - 1);
-        Save();
+        _h.Tracks[t.Id] = new LibTrack { Id = t.Id, Title = t.Title, Channel = t.Channel, Duration = t.Duration };
+        _h.Plays.Add(new LibPlay { TrackId = t.Id, PlayedAt = Now, DeviceId = AppSettings.Current.DeviceId });
+        LibraryFormat.PruneHistory(_h, Now);
+        Write(_h);
+        Refresh();
     }
 
-    public static void Clear()
+    /// <summary>Cópia do histórico, para exportar ou sincronizar.</summary>
+    public static LibHistory Snapshot() => new()
     {
-        Recent.Clear();
-        Save();
+        Tracks = new Dictionary<string, LibTrack>(_h.Tracks),
+        Plays = _h.Plays.ToList()
+    };
+
+    /// <summary>Troca pelo histórico juntado (depois de importar ou sincronizar).</summary>
+    public static void Replace(LibHistory h)
+    {
+        LibraryFormat.PruneHistory(h, Now);
+        _h = h;
+        Write(_h);
+        Refresh();
     }
 
-    static void Save() => JsonStore.Save(FilePath, new Dto { Recent = Recent.ToList() });
+    /// <summary>"Sua semana": mais tocadas nos últimos 7 dias.</summary>
+    public static List<Track> WeekTop() => ToTracks(LibraryFormat.WeekTop(_h, Now));
+
+    /// <summary>"Redescubra": favoritas sem tocar há 30 dias.</summary>
+    public static List<Track> Rediscover(IEnumerable<LibItem> favorites) => ToTracks(LibraryFormat.Rediscover(favorites, _h, Now));
 }

@@ -32,11 +32,26 @@ class LibPlaylist(
         get() = maxOf(updatedAt, items.maxOfOrNull { it.updatedAt } ?: 0L, tombstones.maxOfOrNull { it.deletedAt } ?: 0L)
 }
 
+/** Uma reprodução (contada depois de 30 s tocando). Identidade: faixa + data + aparelho. */
+class LibPlay(val trackId: String, val playedAt: Long, val deviceId: String) {
+    val key: String get() = "$trackId\n$playedAt\n$deviceId"
+}
+
+/** Histórico de reproduções: as faixas citadas (uma vez cada) e as reproduções. */
+class LibHistory(
+    val tracks: LinkedHashMap<String, LibTrack> = LinkedHashMap(),
+    var plays: MutableList<LibPlay> = mutableListOf(),
+) {
+    fun copy() = LibHistory(LinkedHashMap(tracks), plays.toMutableList())
+}
+
 class LibraryDoc(var deviceId: String = "", var updatedAt: Long = 0L) {
     var favorites: MutableList<LibItem> = mutableListOf()
     var favoriteTombstones: MutableList<LibTombstone> = mutableListOf()
     var playlists: MutableList<LibPlaylist> = mutableListOf()
     var playlistTombstones: MutableList<LibTombstone> = mutableListOf()
+    /** null = sem histórico (o library.json do disco; o histórico fica em history.json). */
+    var history: LibHistory? = null
 
     /** Favoritos na ordem de exibição: mais novo primeiro. */
     fun favoritesOrdered(): List<LibItem> =
@@ -57,8 +72,9 @@ data class MergeSummary(
     val favoritesAdded: Int, val favoritesRemoved: Int,
     val playlistsAdded: Int, val playlistsRemoved: Int,
     val tracksAdded: Int, val tracksRemoved: Int,
+    val playsAdded: Int = 0,
 ) {
-    val changed: Boolean get() = favoritesAdded + favoritesRemoved + playlistsAdded + playlistsRemoved + tracksAdded + tracksRemoved > 0
+    val changed: Boolean get() = favoritesAdded + favoritesRemoved + playlistsAdded + playlistsRemoved + tracksAdded + tracksRemoved + playsAdded > 0
 }
 
 class NotALibraryException : Exception("O arquivo não é uma biblioteca do Onda.")
@@ -66,6 +82,13 @@ class NotALibraryException : Exception("O arquivo não é uma biblioteca do Onda
 object LibraryFormat {
     const val TOMBSTONE_MAX_AGE_MS = 365L * 24 * 60 * 60 * 1000
     const val TOMBSTONE_MAX_COUNT = 5000
+    const val HISTORY_MAX_AGE_MS = 180L * 24 * 60 * 60 * 1000
+    const val HISTORY_MAX_COUNT = 5000
+    const val HISTORY_FORMAT_NAME = "onda-history"
+    const val RECENT_COUNT = 12
+    const val WEEK_COUNT = 10
+    const val REDISCOVER_COUNT = 10
+    private const val DAY = 24L * 60 * 60 * 1000
 
     private val isoOut = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
 
@@ -140,8 +163,70 @@ object LibraryFormat {
             doc.playlists.add(pl)
         }
         doc.playlistTombstones = dedupTombs(objs(root, "playlistTombstones").map(::readTomb))
+        (get(root, "history") as? JSONObject)?.let { doc.history = readHistory(it) }
         return doc
     }
+
+    private fun readHistory(h: JSONObject): LibHistory {
+        val hist = LibHistory()
+        for (t in objs(h, "tracks").map(::readTrack)) if (t.id.isNotBlank() && t.id !in hist.tracks) hist.tracks[t.id] = t
+        val seen = HashSet<String>()
+        for (o in objs(h, "plays")) {
+            val p = LibPlay(str(o, "trackId"), parseIso(str(o, "playedAt")), str(o, "deviceId"))
+            if (p.trackId.isEmpty() || p.playedAt == 0L || p.trackId !in hist.tracks || !seen.add(p.key)) continue
+            hist.plays.add(p)
+        }
+        return hist
+    }
+
+    /**
+     * Lê o history.json. Aceita o formato 2 e os formatos antigos (PC: {"Recent": [...]}; Android: lista de faixas),
+     * que viram reproduções "agora", separadas por 1 ms para manter a ordem. Devolve o histórico e se houve migração.
+     */
+    fun parseHistoryFile(json: String, deviceId: String, nowMs: Long): Pair<LibHistory, Boolean> {
+        val text = json.trim()
+        val old: List<JSONObject> = if (text.startsWith("[")) {
+            val a = try { JSONArray(text) } catch (_: Exception) { throw NotALibraryException() }
+            (0 until a.length()).mapNotNull { a.opt(it) as? JSONObject }
+        } else {
+            val o = try { JSONObject(text) } catch (_: Exception) { throw NotALibraryException() }
+            if (str(o, "format") == HISTORY_FORMAT_NAME) return readHistory(o) to false
+            if (get(o, "recent") !is JSONArray) throw NotALibraryException()
+            objs(o, "recent")
+        }
+        val hist = LibHistory()
+        var i = 0
+        for (t in old.map(::readTrack)) {
+            if (t.id.isBlank() || t.id in hist.tracks) continue
+            hist.tracks[t.id] = t
+            hist.plays.add(LibPlay(t.id, nowMs - i, deviceId))
+            i++
+        }
+        return hist to true
+    }
+
+    fun serializeHistoryFile(h: LibHistory, deviceId: String): String {
+        val root = JSONObject().put("format", HISTORY_FORMAT_NAME).put("schemaVersion", LibraryDoc.SCHEMA_VERSION).put("deviceId", deviceId)
+        val hj = historyJson(h)
+        root.put("tracks", hj.get("tracks")).put("plays", hj.get("plays"))
+        return root.toString(2)
+    }
+
+    private fun historyJson(h: LibHistory): JSONObject {
+        val used = h.plays.map { it.trackId }.toSet()
+        return JSONObject()
+            .put("tracks", JSONArray().also { a ->
+                h.tracks.values.filter { it.id in used }.sortedBy { it.id }.forEach {
+                    a.put(JSONObject().put("id", it.id).put("title", it.title).put("channel", it.channel).put("duration", it.duration))
+                }
+            })
+            .put("plays", JSONArray().also { a ->
+                sortPlays(h.plays).forEach { a.put(JSONObject().put("trackId", it.trackId).put("playedAt", iso(it.playedAt)).put("deviceId", it.deviceId)) }
+            })
+    }
+
+    private fun sortPlays(plays: List<LibPlay>): List<LibPlay> =
+        plays.sortedWith(compareBy<LibPlay> { it.playedAt }.thenBy { it.trackId }.thenBy { it.deviceId })
 
     private fun dedup(items: List<LibItem?>): MutableList<LibItem> {
         val map = LinkedHashMap<String, LibItem>()
@@ -215,6 +300,7 @@ object LibraryFormat {
                 }
             })
             .put("playlistTombstones", tombs(doc.playlistTombstones))
+        doc.history?.let { root.put("history", historyJson(it)) }
         return root.toString(2)
     }
 
@@ -250,7 +336,18 @@ object LibraryFormat {
         }
         result.playlists = byId.values.toMutableList()
         result.playlistTombstones = keptTombs
+        if (local.history != null || imported.history != null)
+            result.history = mergeHistory(local.history ?: LibHistory(), imported.history ?: LibHistory())
         return result
+    }
+
+    /** União das reproduções (a mesma reprodução não duplica). Dados da faixa: os locais têm preferência. */
+    fun mergeHistory(local: LibHistory, imported: LibHistory): LibHistory {
+        val h = LibHistory()
+        for (t in local.tracks.values + imported.tracks.values) if (t.id !in h.tracks) h.tracks[t.id] = t
+        val seen = HashSet<String>()
+        for (p in local.plays + imported.plays) if (seen.add(p.key)) h.plays.add(p)
+        return h
     }
 
     private fun clone(p: LibPlaylist) =
@@ -283,9 +380,42 @@ object LibraryFormat {
 
         val lists = listOf(doc.favoriteTombstones, doc.playlistTombstones) + doc.playlists.map { it.tombstones }
         val excess = lists.flatten().sortedByDescending { it.deletedAt }.drop(TOMBSTONE_MAX_COUNT)
-        if (excess.isEmpty()) return
+        if (excess.isEmpty()) { doc.history?.let { pruneHistory(it, nowMs) }; return }
         val drop = Collections.newSetFromMap(IdentityHashMap<LibTombstone, Boolean>()).apply { addAll(excess) }
         lists.forEach { l -> l.removeAll { it in drop } }
+        doc.history?.let { pruneHistory(it, nowMs) }
+    }
+
+    /** Guarda as reproduções dos últimos 180 dias, no máximo 5.000 (as mais novas), e só as faixas citadas. */
+    fun pruneHistory(h: LibHistory, nowMs: Long) {
+        val limit = nowMs - HISTORY_MAX_AGE_MS
+        h.plays = sortPlays(h.plays.filter { it.playedAt >= limit }).takeLast(HISTORY_MAX_COUNT).toMutableList()
+        val used = h.plays.map { it.trackId }.toSet()
+        h.tracks.keys.retainAll(used)
+    }
+
+    // ---------------------------------------------------------------- consultas do Início
+
+    /** "Tocou recentemente": faixas distintas, da última reprodução para trás. */
+    fun recent(h: LibHistory, count: Int = RECENT_COUNT): List<LibTrack> =
+        sortPlays(h.plays).asReversed().map { it.trackId }.distinct().mapNotNull { h.tracks[it] }.take(count)
+
+    /** "Sua semana": mais tocadas nos últimos 7 dias; empate: a tocada mais recentemente. */
+    fun weekTop(h: LibHistory, nowMs: Long, count: Int = WEEK_COUNT): List<LibTrack> =
+        h.plays.filter { it.playedAt >= nowMs - 7 * DAY && it.trackId in h.tracks }
+            .groupBy { it.trackId }.entries
+            .sortedWith(compareByDescending<Map.Entry<String, List<LibPlay>>> { it.value.size }
+                .thenByDescending { e -> e.value.maxOf { it.playedAt } }.thenBy { it.key })
+            .take(count).map { h.tracks.getValue(it.key) }
+
+    /** "Redescubra": favoritas sem tocar há 30 dias (nunca tocada conta desde que virou favorita), da mais esquecida. */
+    fun rediscover(favorites: List<LibItem>, h: LibHistory, nowMs: Long, count: Int = REDISCOVER_COUNT): List<LibTrack> {
+        val last = HashMap<String, Long>()
+        for (p in h.plays) if (p.playedAt > (last[p.trackId] ?: Long.MIN_VALUE)) last[p.trackId] = p.playedAt
+        return favorites.map { it.track to (last[it.track.id] ?: it.addedAt) }
+            .filter { it.second < nowMs - 30 * DAY }
+            .sortedWith(compareBy<Pair<LibTrack, Long>> { it.second }.thenBy { it.first.id })
+            .take(count).map { it.first }
     }
 
     // ---------------------------------------------------------------- resumo
@@ -304,10 +434,12 @@ object LibraryFormat {
             tRemoved += bt.count { it !in at }
         }
         for ((id, b) in bp) if (id !in ap) tRemoved += b.items.size
+        val bh = before.history?.plays?.map { it.key }?.toSet() ?: emptySet()
+        val playsAdded = after.history?.plays?.count { it.key !in bh } ?: 0
         return MergeSummary(
             af.count { it !in bf }, bf.count { it !in af },
             ap.keys.count { it !in bp }, bp.keys.count { it !in ap },
-            tAdded, tRemoved,
+            tAdded, tRemoved, playsAdded,
         )
     }
 }

@@ -75,6 +75,7 @@ public partial class MainWindow : Window
         Add(s.PlaylistsRemoved, "playlist removida", "playlists removidas");
         Add(s.TracksAdded, "faixa adicionada às playlists", "faixas adicionadas às playlists");
         Add(s.TracksRemoved, "faixa removida das playlists", "faixas removidas das playlists");
+        Add(s.PlaysAdded, "reprodução nova no histórico", "reproduções novas no histórico");
         return "Importação concluída: " + string.Join(", ", parts) + ".";
     }
 

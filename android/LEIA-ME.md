@@ -5,7 +5,9 @@ Sem a bolinha flutuante e sem as funções de PC (bandeja, teclas de mídia, ini
 
 ## Versão 2.0 — visual novo (mesmo do Onda do PC)
 - Paleta azul do logotipo, abas **Início**, **Buscar**, **Biblioteca** e **Ajustes**.
-- **Início:** saudação, atalhos (Favoritos e playlists), "Tocou recentemente" e "Suas playlists".
+- **Início:** saudação, atalhos (Favoritos e playlists), "Tocou recentemente", "Sua semana" (mais ouvidas nos últimos 7 dias),
+  "Redescubra" (favoritas sem tocar há mais de um mês) e "Suas playlists". Uma faixa conta como ouvida depois de 30 s tocando;
+  o histórico vai junto ao exportar e ao sincronizar ([detalhes](../docs/formato-biblioteca.md#histórico-de-reproduções)).
 - **Buscar:** "Melhor resultado", playlists online em carrossel e lista de músicas.
 - **Biblioteca:** Favoritos, Downloads e playlists, com filtro Tudo/Playlists e cabeçalhos grandes.
 - **Um app só, três formatos:**

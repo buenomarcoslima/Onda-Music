@@ -44,6 +44,21 @@ public sealed class LibPlaylist
         Tombstones.Count == 0 ? 0 : Tombstones.Max(t => t.DeletedAt)));
 }
 
+/// <summary>Uma reprodução (contada depois de 30 s tocando). Identidade: faixa + data + aparelho.</summary>
+public sealed class LibPlay
+{
+    public string TrackId = "", DeviceId = "";
+    public long PlayedAt;
+    public string Key => TrackId + "\n" + PlayedAt + "\n" + DeviceId;
+}
+
+/// <summary>Histórico de reproduções: as faixas citadas (uma vez cada) e as reproduções.</summary>
+public sealed class LibHistory
+{
+    public Dictionary<string, LibTrack> Tracks = new();
+    public List<LibPlay> Plays = new();
+}
+
 public sealed class LibraryDoc
 {
     public const string FormatName = "onda-library";
@@ -54,6 +69,8 @@ public sealed class LibraryDoc
     public List<LibTombstone> FavoriteTombstones = new();
     public List<LibPlaylist> Playlists = new();
     public List<LibTombstone> PlaylistTombstones = new();
+    /// <summary>null = sem histórico (o library.json do disco; o histórico fica em history.json).</summary>
+    public LibHistory? History;
 
     /// <summary>Favoritos na ordem de exibição: mais novo primeiro.</summary>
     public IEnumerable<LibItem> FavoritesOrdered => Favorites.OrderByDescending(i => i.AddedAt).ThenBy(i => i.Track.Id, StringComparer.Ordinal);
@@ -62,15 +79,18 @@ public sealed class LibraryDoc
 }
 
 /// <summary>Quanto a junção mudou a biblioteca local (para a mensagem depois de importar).</summary>
-public sealed record MergeSummary(int FavoritesAdded, int FavoritesRemoved, int PlaylistsAdded, int PlaylistsRemoved, int TracksAdded, int TracksRemoved)
+public sealed record MergeSummary(int FavoritesAdded, int FavoritesRemoved, int PlaylistsAdded, int PlaylistsRemoved, int TracksAdded, int TracksRemoved, int PlaysAdded = 0)
 {
-    public bool Changed => FavoritesAdded + FavoritesRemoved + PlaylistsAdded + PlaylistsRemoved + TracksAdded + TracksRemoved > 0;
+    public bool Changed => FavoritesAdded + FavoritesRemoved + PlaylistsAdded + PlaylistsRemoved + TracksAdded + TracksRemoved + PlaysAdded > 0;
 }
 
 public static class LibraryFormat
 {
     public static readonly TimeSpan TombstoneMaxAge = TimeSpan.FromDays(365);
     public const int TombstoneMaxCount = 5000;
+    public static readonly TimeSpan HistoryMaxAge = TimeSpan.FromDays(180);
+    public const int HistoryMaxCount = 5000;
+    public const string HistoryFormatName = "onda-history";
 
     public static long NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -155,8 +175,74 @@ public static class LibraryFormat
             doc.Playlists.Add(pl);
         }
         doc.PlaylistTombstones = DedupTombs(Objs(root, "playlistTombstones").Select(ReadTomb));
+        if (Get(root, "history") is JsonObject h) doc.History = ReadHistory(h);
         return doc;
     }
+
+    static LibHistory ReadHistory(JsonObject h)
+    {
+        var hist = new LibHistory();
+        foreach (var t in Objs(h, "tracks").Select(ReadTrack))
+            if (!string.IsNullOrWhiteSpace(t.Id)) hist.Tracks.TryAdd(t.Id, t);
+        var seen = new HashSet<string>();
+        foreach (var o in Objs(h, "plays"))
+        {
+            var p = new LibPlay { TrackId = Str(o, "trackId"), PlayedAt = ParseIso(Str(o, "playedAt")), DeviceId = Str(o, "deviceId") };
+            if (p.TrackId.Length == 0 || p.PlayedAt == 0 || !hist.Tracks.ContainsKey(p.TrackId) || !seen.Add(p.Key)) continue;
+            hist.Plays.Add(p);
+        }
+        return hist;
+    }
+
+    /// <summary>
+    /// Lê o history.json. Aceita o formato 2 e os formatos antigos (PC: {"Recent": [...]}; Android: lista de faixas),
+    /// que viram reproduções "agora", separadas por 1 ms para manter a ordem.
+    /// </summary>
+    public static LibHistory ParseHistoryFile(string json, string deviceId, long nowMs, out bool migrated)
+    {
+        var node = JsonNode.Parse(json, new JsonNodeOptions { PropertyNameCaseInsensitive = true });
+        migrated = false;
+        if (node is JsonObject o && Str(o, "format") == HistoryFormatName) return ReadHistory(o);
+        var old = node switch
+        {
+            JsonArray a => a.OfType<JsonObject>(),
+            JsonObject p when Get(p, "recent") is JsonArray a => a.OfType<JsonObject>(),
+            _ => throw new FormatException("O arquivo não é um histórico do Onda.")
+        };
+        migrated = true;
+        var hist = new LibHistory();
+        int i = 0;
+        foreach (var t in old.Select(ReadTrack))
+        {
+            if (string.IsNullOrWhiteSpace(t.Id) || hist.Tracks.ContainsKey(t.Id)) continue;
+            hist.Tracks[t.Id] = t;
+            hist.Plays.Add(new LibPlay { TrackId = t.Id, PlayedAt = nowMs - i, DeviceId = deviceId });
+            i++;
+        }
+        return hist;
+    }
+
+    public static string SerializeHistoryFile(LibHistory h, string deviceId)
+    {
+        var root = new JsonObject { ["format"] = HistoryFormatName, ["schemaVersion"] = LibraryDoc.SchemaVersion, ["deviceId"] = deviceId };
+        foreach (var kv in HistoryJson(h)) root[kv.Key] = kv.Value?.DeepClone();
+        return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    static JsonObject HistoryJson(LibHistory h)
+    {
+        var used = h.Plays.Select(p => p.TrackId).ToHashSet();
+        return new JsonObject
+        {
+            ["tracks"] = new JsonArray(h.Tracks.Values.Where(t => used.Contains(t.Id)).OrderBy(t => t.Id, StringComparer.Ordinal)
+                .Select(t => (JsonNode)new JsonObject { ["id"] = t.Id, ["title"] = t.Title, ["channel"] = t.Channel, ["duration"] = t.Duration }).ToArray()),
+            ["plays"] = new JsonArray(SortPlays(h.Plays)
+                .Select(p => (JsonNode)new JsonObject { ["trackId"] = p.TrackId, ["playedAt"] = Iso(p.PlayedAt), ["deviceId"] = p.DeviceId }).ToArray())
+        };
+    }
+
+    static IEnumerable<LibPlay> SortPlays(IEnumerable<LibPlay> plays) =>
+        plays.OrderBy(p => p.PlayedAt).ThenBy(p => p.TrackId, StringComparer.Ordinal).ThenBy(p => p.DeviceId, StringComparer.Ordinal);
 
     static List<LibItem> Dedup(IEnumerable<LibItem?> items)
     {
@@ -242,6 +328,7 @@ public static class LibraryFormat
             })),
             ["playlistTombstones"] = Arr(doc.PlaylistTombstones.OrderBy(t => t.Id, StringComparer.Ordinal).Select(Tomb))
         };
+        if (doc.History != null) root["history"] = HistoryJson(doc.History);
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
 
@@ -283,7 +370,20 @@ public static class LibraryFormat
         }
         result.Playlists = byId.Values.ToList();
         result.PlaylistTombstones = keptTombs;
+        if (local.History != null || imported.History != null)
+            result.History = MergeHistory(local.History ?? new LibHistory(), imported.History ?? new LibHistory());
         return result;
+    }
+
+    /// <summary>União das reproduções (a mesma reprodução não duplica). Dados da faixa: os locais têm preferência.</summary>
+    public static LibHistory MergeHistory(LibHistory local, LibHistory imported)
+    {
+        var h = new LibHistory();
+        foreach (var t in local.Tracks.Values.Concat(imported.Tracks.Values)) h.Tracks.TryAdd(t.Id, t);
+        var seen = new HashSet<string>();
+        foreach (var p in local.Plays.Concat(imported.Plays))
+            if (seen.Add(p.Key)) h.Plays.Add(p);
+        return h;
     }
 
     static LibPlaylist Clone(LibPlaylist p) => new()
@@ -324,6 +424,45 @@ public static class LibraryFormat
             .Concat(doc.Playlists.SelectMany(p => p.Tombstones.Select(t => (t, list: p.Tombstones))))
             .OrderByDescending(x => x.t.DeletedAt).ToList();
         foreach (var (t, list) in all.Skip(TombstoneMaxCount)) list.Remove(t);
+        if (doc.History != null) PruneHistory(doc.History, nowMs);
+    }
+
+    /// <summary>Guarda as reproduções dos últimos 180 dias, no máximo 5.000 (as mais novas), e só as faixas citadas.</summary>
+    public static void PruneHistory(LibHistory h, long nowMs)
+    {
+        long limit = nowMs - (long)HistoryMaxAge.TotalMilliseconds;
+        h.Plays = SortPlays(h.Plays.Where(p => p.PlayedAt >= limit)).Reverse().Take(HistoryMaxCount).Reverse().ToList();
+        var used = h.Plays.Select(p => p.TrackId).ToHashSet();
+        foreach (var id in h.Tracks.Keys.Where(id => !used.Contains(id)).ToList()) h.Tracks.Remove(id);
+    }
+
+    // ---------------------------------------------------------------- consultas do Início
+
+    public const int RecentCount = 12, WeekCount = 10, RediscoverCount = 10;
+    const long Day = 24L * 60 * 60 * 1000;
+
+    /// <summary>"Tocou recentemente": faixas distintas, da última reprodução para trás.</summary>
+    public static List<LibTrack> Recent(LibHistory h, int count = RecentCount) =>
+        SortPlays(h.Plays).Reverse().Select(p => p.TrackId).Distinct().Take(count)
+            .Where(h.Tracks.ContainsKey).Select(id => h.Tracks[id]).ToList();
+
+    /// <summary>"Sua semana": mais tocadas nos últimos 7 dias; empate: a tocada mais recentemente.</summary>
+    public static List<LibTrack> WeekTop(LibHistory h, long nowMs, int count = WeekCount) =>
+        h.Plays.Where(p => p.PlayedAt >= nowMs - 7 * Day && h.Tracks.ContainsKey(p.TrackId))
+            .GroupBy(p => p.TrackId)
+            .OrderByDescending(g => g.Count()).ThenByDescending(g => g.Max(p => p.PlayedAt)).ThenBy(g => g.Key, StringComparer.Ordinal)
+            .Take(count).Select(g => h.Tracks[g.Key]).ToList();
+
+    /// <summary>"Redescubra": favoritas sem tocar há 30 dias (nunca tocada conta desde que virou favorita), da mais esquecida.</summary>
+    public static List<LibTrack> Rediscover(IEnumerable<LibItem> favorites, LibHistory h, long nowMs, int count = RediscoverCount)
+    {
+        var last = new Dictionary<string, long>();
+        foreach (var p in h.Plays) if (!last.TryGetValue(p.TrackId, out var v) || p.PlayedAt > v) last[p.TrackId] = p.PlayedAt;
+        return favorites
+            .Select(f => (f.Track, Last: last.TryGetValue(f.Track.Id, out var v) ? v : f.AddedAt))
+            .Where(x => x.Last < nowMs - 30 * Day)
+            .OrderBy(x => x.Last).ThenBy(x => x.Track.Id, StringComparer.Ordinal)
+            .Take(count).Select(x => x.Track).ToList();
     }
 
     // ---------------------------------------------------------------- resumo
@@ -343,9 +482,11 @@ public static class LibraryFormat
             tRemoved += bt.Count(x => !at.Contains(x));
         }
         foreach (var (id, b) in bp) if (!ap.ContainsKey(id)) tRemoved += b.Items.Count;
+        var bh = (before.History?.Plays ?? new()).Select(p => p.Key).ToHashSet();
+        int playsAdded = (after.History?.Plays ?? new()).Count(p => !bh.Contains(p.Key));
         return new MergeSummary(
             af.Count(x => !bf.Contains(x)), bf.Count(x => !af.Contains(x)),
             ap.Keys.Count(x => !bp.ContainsKey(x)), bp.Keys.Count(x => !ap.ContainsKey(x)),
-            tAdded, tRemoved);
+            tAdded, tRemoved, playsAdded);
     }
 }

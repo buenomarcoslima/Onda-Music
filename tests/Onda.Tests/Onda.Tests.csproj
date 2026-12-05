@@ -20,6 +20,7 @@
     <Compile Include="..\..\windows\Core\Http.cs" Link="Core\Http.cs" />
     <Compile Include="..\..\windows\Core\AppUpdates.cs" Link="Core\AppUpdates.cs" />
     <Compile Include="..\..\windows\Core\LibrarySync.cs" Link="Core\LibrarySync.cs" />
+    <Compile Include="..\..\windows\Core\HistoryService.cs" Link="Core\HistoryService.cs" />
   </ItemGroup>
 
   <ItemGroup>

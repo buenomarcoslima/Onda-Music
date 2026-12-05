@@ -73,6 +73,7 @@ public partial class App : Application
         JobObject.Init();
         Library = new LibraryService();
         Library.Load();
+        History.Canonicalize = Library.Canon;
         Player = new PlayerService();
         Downloads = new DownloadService();
 

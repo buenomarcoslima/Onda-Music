@@ -1,0 +1,160 @@
+{
+  "descricao": "Consultas do Início. Sua semana: mais tocadas nos últimos 7 dias (empate: tocada mais recentemente). Redescubra: favoritas sem tocar há 30 dias (nunca tocada conta desde que virou favorita), da mais esquecida para a menos. Recentes: faixas distintas, da última reprodução para trás.",
+  "agora": "2026-03-01T12:00:00Z",
+  "historico": {
+    "tracks": [
+      {
+        "id": "x",
+        "title": "X",
+        "channel": "Canal",
+        "duration": 100
+      },
+      {
+        "id": "y",
+        "title": "Y",
+        "channel": "Canal",
+        "duration": 100
+      },
+      {
+        "id": "z",
+        "title": "Z",
+        "channel": "Canal",
+        "duration": 100
+      },
+      {
+        "id": "w",
+        "title": "W",
+        "channel": "Canal",
+        "duration": 100
+      },
+      {
+        "id": "f1",
+        "title": "F1",
+        "channel": "Canal",
+        "duration": 100
+      },
+      {
+        "id": "f3",
+        "title": "F3",
+        "channel": "Canal",
+        "duration": 100
+      }
+    ],
+    "plays": [
+      {
+        "trackId": "x",
+        "playedAt": "2026-02-28T12:00:00Z",
+        "deviceId": "pc-a"
+      },
+      {
+        "trackId": "x",
+        "playedAt": "2026-02-27T12:00:00Z",
+        "deviceId": "pc-a"
+      },
+      {
+        "trackId": "x",
+        "playedAt": "2026-02-26T12:00:00Z",
+        "deviceId": "android-b"
+      },
+      {
+        "trackId": "y",
+        "playedAt": "2026-03-01T11:00:00Z",
+        "deviceId": "pc-a"
+      },
+      {
+        "trackId": "y",
+        "playedAt": "2026-02-24T12:00:00Z",
+        "deviceId": "pc-a"
+      },
+      {
+        "trackId": "z",
+        "playedAt": "2026-02-23T12:00:00Z",
+        "deviceId": "pc-a"
+      },
+      {
+        "trackId": "z",
+        "playedAt": "2026-02-23T11:59:59Z",
+        "deviceId": "pc-a"
+      },
+      {
+        "trackId": "w",
+        "playedAt": "2026-02-19T12:00:00Z",
+        "deviceId": "pc-a"
+      },
+      {
+        "trackId": "f1",
+        "playedAt": "2026-01-20T12:00:00Z",
+        "deviceId": "pc-a"
+      },
+      {
+        "trackId": "f3",
+        "playedAt": "2026-02-27T11:59:00Z",
+        "deviceId": "pc-a"
+      }
+    ]
+  },
+  "favoritos": [
+    {
+      "track": {
+        "id": "f1",
+        "title": "F1",
+        "channel": "Canal",
+        "duration": 100
+      },
+      "addedAt": "2025-12-01T12:00:00Z",
+      "updatedAt": "2025-12-01T12:00:00Z",
+      "deviceId": "pc-a"
+    },
+    {
+      "track": {
+        "id": "f2",
+        "title": "F2",
+        "channel": "Canal",
+        "duration": 100
+      },
+      "addedAt": "2025-12-31T12:00:00Z",
+      "updatedAt": "2025-12-31T12:00:00Z",
+      "deviceId": "pc-a"
+    },
+    {
+      "track": {
+        "id": "f3",
+        "title": "F3",
+        "channel": "Canal",
+        "duration": 100
+      },
+      "addedAt": "2025-12-01T12:00:00Z",
+      "updatedAt": "2025-12-01T12:00:00Z",
+      "deviceId": "pc-a"
+    },
+    {
+      "track": {
+        "id": "f4",
+        "title": "F4",
+        "channel": "Canal",
+        "duration": 100
+      },
+      "addedAt": "2026-02-24T12:00:00Z",
+      "updatedAt": "2026-02-24T12:00:00Z",
+      "deviceId": "pc-a"
+    }
+  ],
+  "recentes": [
+    "y",
+    "x",
+    "f3",
+    "z",
+    "w",
+    "f1"
+  ],
+  "semana": [
+    "x",
+    "y",
+    "z",
+    "f3"
+  ],
+  "redescubra": [
+    "f2",
+    "f1"
+  ]
+}

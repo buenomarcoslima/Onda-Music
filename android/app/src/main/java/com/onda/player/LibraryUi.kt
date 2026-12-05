@@ -37,6 +37,7 @@ fun importText(s: MergeSummary): String {
     add(s.playlistsRemoved, "playlist removida", "playlists removidas")
     add(s.tracksAdded, "faixa adicionada às playlists", "faixas adicionadas às playlists")
     add(s.tracksRemoved, "faixa removida das playlists", "faixas removidas das playlists")
+    add(s.playsAdded, "reprodução nova no histórico", "reproduções novas no histórico")
     return "Importação concluída: " + parts.joinToString(", ") + "."
 }
 
