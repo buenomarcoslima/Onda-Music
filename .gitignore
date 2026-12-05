@@ -1,7 +1,25 @@
+# Compilação .NET (Windows)
 bin/
 obj/
 dist/
 .vs/
 *.user
 *.suo
+
+# Compilação Android
+build/
+.gradle/
+.kotlin/
+local.properties
+.idea/
+*.iml
+
+# Pacotes e chaves de assinatura (nunca versionar)
+*.apk
+*.zip
+*.jks
+*.keystore
+keystore.properties
+
+# Diversos
 *.log

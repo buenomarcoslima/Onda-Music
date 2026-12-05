@@ -1,0 +1,13 @@
+{
+  "descricao": "Vetor fixo da sincronização: chave PBKDF2-SHA256 (100000 iterações), AES-256-GCM e assinaturas da busca na rede",
+  "pin": "042917",
+  "salt": "00112233445566778899aabbccddeeff",
+  "nonce": "0102030405060708090a0b0c",
+  "aad": "onda-sync/1 envio",
+  "plaintext": "{\"format\":\"onda-library\",\"teste\":\"ação\"}",
+  "key": "ae7b53ec5ab385e360416086f59f13a75417ddcfa5eeaf5f8e8c469ffde866e2",
+  "sealed": "0102030405060708090a0b0c12866fd02e23d5ecff67beebe0a12ff07b0f908d17483c691863ebb51a1945fccfadbaa3f2c331306f27161b7cda9b62b6caf3a6563be35404d9",
+  "discoveryNonce": "f0e1d2c3b4a5968778695a4b3c2d1e0f",
+  "tagQuem": "0682cd4b258e395f6ab2d5d93c1b518a",
+  "tagAqui": "690c59ed4cb4cdef79eb078f22081e6d"
+}

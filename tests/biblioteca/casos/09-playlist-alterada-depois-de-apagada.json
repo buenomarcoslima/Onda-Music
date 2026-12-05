@@ -1,0 +1,108 @@
+{
+  "descricao": "Faixa adicionada depois da exclusão da playlist: a playlist volta",
+  "local": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [],
+    "playlistTombstones": [
+      {
+        "id": "p1",
+        "deletedAt": "2026-01-01T00:00:02Z",
+        "deviceId": "pc-a"
+      }
+    ]
+  },
+  "importado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "android-b",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [
+      {
+        "id": "p1",
+        "name": "Treino",
+        "createdAt": "2026-01-01T00:00:01Z",
+        "updatedAt": "2026-01-01T00:00:01Z",
+        "deviceId": "android-b",
+        "items": [
+          {
+            "track": {
+              "id": "a",
+              "title": "A",
+              "channel": "Canal",
+              "duration": 100
+            },
+            "addedAt": "2026-01-01T00:00:01Z",
+            "updatedAt": "2026-01-01T00:00:01Z",
+            "deviceId": "android-b"
+          },
+          {
+            "track": {
+              "id": "b",
+              "title": "B",
+              "channel": "Canal",
+              "duration": 100
+            },
+            "addedAt": "2026-01-01T00:00:03Z",
+            "updatedAt": "2026-01-01T00:00:03Z",
+            "deviceId": "android-b"
+          }
+        ],
+        "tombstones": []
+      }
+    ],
+    "playlistTombstones": []
+  },
+  "esperado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [
+      {
+        "id": "p1",
+        "name": "Treino",
+        "createdAt": "2026-01-01T00:00:01Z",
+        "updatedAt": "2026-01-01T00:00:01Z",
+        "deviceId": "android-b",
+        "items": [
+          {
+            "track": {
+              "id": "a",
+              "title": "A",
+              "channel": "Canal",
+              "duration": 100
+            },
+            "addedAt": "2026-01-01T00:00:01Z",
+            "updatedAt": "2026-01-01T00:00:01Z",
+            "deviceId": "android-b"
+          },
+          {
+            "track": {
+              "id": "b",
+              "title": "B",
+              "channel": "Canal",
+              "duration": 100
+            },
+            "addedAt": "2026-01-01T00:00:03Z",
+            "updatedAt": "2026-01-01T00:00:03Z",
+            "deviceId": "android-b"
+          }
+        ],
+        "tombstones": []
+      }
+    ],
+    "playlistTombstones": []
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "descricao": "Histórico só no arquivo importado: entra inteiro",
+  "local": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [
+        {
+          "track": {
+            "id": "f",
+            "title": "F",
+            "channel": "Canal",
+            "duration": 100
+          },
+          "addedAt": "2026-01-01T00:00:01Z",
+          "updatedAt": "2026-01-01T00:00:01Z",
+          "deviceId": "pc-a"
+        }
+      ],
+      "tombstones": []
+    },
+    "playlists": [],
+    "playlistTombstones": []
+  },
+  "importado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "android-b",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [],
+    "playlistTombstones": [],
+    "history": {
+      "tracks": [
+        {
+          "id": "b",
+          "title": "B",
+          "channel": "Canal",
+          "duration": 100
+        }
+      ],
+      "plays": [
+        {
+          "trackId": "b",
+          "playedAt": "2026-01-01T00:00:02Z",
+          "deviceId": "android-b"
+        }
+      ]
+    }
+  },
+  "esperado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [
+        {
+          "track": {
+            "id": "f",
+            "title": "F",
+            "channel": "Canal",
+            "duration": 100
+          },
+          "addedAt": "2026-01-01T00:00:01Z",
+          "updatedAt": "2026-01-01T00:00:01Z",
+          "deviceId": "pc-a"
+        }
+      ],
+      "tombstones": []
+    },
+    "playlists": [],
+    "playlistTombstones": [],
+    "history": {
+      "tracks": [
+        {
+          "id": "b",
+          "title": "B",
+          "channel": "Canal",
+          "duration": 100
+        }
+      ],
+      "plays": [
+        {
+          "trackId": "b",
+          "playedAt": "2026-01-01T00:00:02Z",
+          "deviceId": "android-b"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "descricao": "Importar uma biblioteca vazia não apaga nada",
+  "local": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [
+        {
+          "track": {
+            "id": "a",
+            "title": "A",
+            "channel": "Canal",
+            "duration": 100
+          },
+          "addedAt": "2026-01-01T00:00:01Z",
+          "updatedAt": "2026-01-01T00:00:01Z",
+          "deviceId": "pc-a"
+        }
+      ],
+      "tombstones": []
+    },
+    "playlists": [
+      {
+        "id": "p1",
+        "name": "Treino",
+        "createdAt": "2026-01-01T00:00:01Z",
+        "updatedAt": "2026-01-01T00:00:01Z",
+        "deviceId": "pc-a",
+        "items": [
+          {
+            "track": {
+              "id": "b",
+              "title": "B",
+              "channel": "Canal",
+              "duration": 100
+            },
+            "addedAt": "2026-01-01T00:00:01Z",
+            "updatedAt": "2026-01-01T00:00:01Z",
+            "deviceId": "pc-a"
+          }
+        ],
+        "tombstones": []
+      }
+    ],
+    "playlistTombstones": []
+  },
+  "importado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "android-b",
+    "favorites": {
+      "items": [],
+      "tombstones": []
+    },
+    "playlists": [],
+    "playlistTombstones": []
+  },
+  "esperado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [
+        {
+          "track": {
+            "id": "a",
+            "title": "A",
+            "channel": "Canal",
+            "duration": 100
+          },
+          "addedAt": "2026-01-01T00:00:01Z",
+          "updatedAt": "2026-01-01T00:00:01Z",
+          "deviceId": "pc-a"
+        }
+      ],
+      "tombstones": []
+    },
+    "playlists": [
+      {
+        "id": "p1",
+        "name": "Treino",
+        "createdAt": "2026-01-01T00:00:01Z",
+        "updatedAt": "2026-01-01T00:00:01Z",
+        "deviceId": "pc-a",
+        "items": [
+          {
+            "track": {
+              "id": "b",
+              "title": "B",
+              "channel": "Canal",
+              "duration": 100
+            },
+            "addedAt": "2026-01-01T00:00:01Z",
+            "updatedAt": "2026-01-01T00:00:01Z",
+            "deviceId": "pc-a"
+          }
+        ],
+        "tombstones": []
+      }
+    ],
+    "playlistTombstones": []
+  }
+}

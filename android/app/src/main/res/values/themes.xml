@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Onda" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/onda_bg</item>
+        <item name="android:statusBarColor">@color/onda_bg</item>
+        <item name="android:navigationBarColor">@color/onda_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

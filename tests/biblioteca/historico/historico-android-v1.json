@@ -1,0 +1,47 @@
+{
+  "descricao": "Migração do histórico antigo: historico-android-v1",
+  "agora": "2026-01-01T00:00:10Z",
+  "deviceId": "pc-a",
+  "antigo": [
+    {
+      "id": "r1",
+      "title": "R1",
+      "channel": "Canal",
+      "duration": 100
+    },
+    {
+      "id": "r2",
+      "title": "R2",
+      "channel": "Canal",
+      "duration": 100
+    }
+  ],
+  "esperado": {
+    "tracks": [
+      {
+        "id": "r1",
+        "title": "R1",
+        "channel": "Canal",
+        "duration": 100
+      },
+      {
+        "id": "r2",
+        "title": "R2",
+        "channel": "Canal",
+        "duration": 100
+      }
+    ],
+    "plays": [
+      {
+        "trackId": "r1",
+        "playedAt": "2026-01-01T00:00:10Z",
+        "deviceId": "pc-a"
+      },
+      {
+        "trackId": "r2",
+        "playedAt": "2026-01-01T00:00:09.999Z",
+        "deviceId": "pc-a"
+      }
+    ]
+  }
+}

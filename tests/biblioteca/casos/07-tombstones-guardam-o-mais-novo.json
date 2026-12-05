@@ -1,0 +1,54 @@
+{
+  "descricao": "O mesmo item apagado nos dois lados: fica o tombstone mais recente",
+  "local": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [],
+      "tombstones": [
+        {
+          "id": "a",
+          "deletedAt": "2026-01-01T00:00:01Z",
+          "deviceId": "pc-a"
+        }
+      ]
+    },
+    "playlists": [],
+    "playlistTombstones": []
+  },
+  "importado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "android-b",
+    "favorites": {
+      "items": [],
+      "tombstones": [
+        {
+          "id": "a",
+          "deletedAt": "2026-01-01T00:00:03Z",
+          "deviceId": "android-b"
+        }
+      ]
+    },
+    "playlists": [],
+    "playlistTombstones": []
+  },
+  "esperado": {
+    "format": "onda-library",
+    "schemaVersion": 2,
+    "deviceId": "pc-a",
+    "favorites": {
+      "items": [],
+      "tombstones": [
+        {
+          "id": "a",
+          "deletedAt": "2026-01-01T00:00:03Z",
+          "deviceId": "android-b"
+        }
+      ]
+    },
+    "playlists": [],
+    "playlistTombstones": []
+  }
+}
