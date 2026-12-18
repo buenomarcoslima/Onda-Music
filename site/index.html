@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Onda Music — sua música, sem conta, sem anúncios e sem nuvem</title>
+  <meta name="description" content="Onda Music é um player de música leve e gratuito para Windows e Android. Busque, toque e baixe o que quiser ouvir, organize favoritos e playlists e sincronize seus aparelhos pela rede Wi-Fi — sem criar conta, sem anúncios e sem nuvem.">
+  <meta name="theme-color" content="#06080c">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Onda Music — sua música, sem conta, sem anúncios e sem nuvem">
+  <meta property="og:description" content="Player leve e gratuito para Windows e Android. Busca online, favoritos, playlists, downloads offline e sincronização por PIN na rede Wi-Fi. Código aberto sob GPL-3.0.">
+  <meta property="og:url" content="https://buenomarcoslima.github.io/Onda-Music/">
+  <meta property="og:image" content="https://buenomarcoslima.github.io/Onda-Music/assets/logo.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- Sprite de ícones (SVG inline, sem requisições extras) -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3s-7.5-4.6-7.5-9.6A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7.5 2.7c0 5-7.5 9.6-7.5 9.6Z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 10h8M8 14h5M17.5 11.5v5M15 14h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4l2.8 1.8"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 9.5a12 12 0 0 1 16 0"/><path d="M7 13a8 8 0 0 1 10 0"/><path d="M10 16.3a3.5 3.5 0 0 1 4 0"/><circle cx="12" cy="19.5" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 3 8 7 10 4-2 7-5.6 7-10V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 5 13.5h5.5L10 22l8-11.5h-5.5L13 2Z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14M19 6l-9 6 9 6V6Z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M5 6l9 6-9 6V6Z"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.6 0 2.9-1.2 4.1-2.8M13.4 9.8C14.6 8.2 15.9 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3L12 5v14l-5-4.5H4v-5Z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-heart-fill" viewBox="0 0 24 24"><path d="M12 20.3s-7.5-4.6-7.5-9.6A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7.5 2.7c0 5-7.5 9.6-7.5 9.6Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8A11.2 11.2 0 0 0 .8 12c0 4.95 3.2 9.14 7.66 10.62.56.1.77-.24.77-.54v-1.9c-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.49-.28-5.1-1.24-5.1-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.1-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.6 1.54.22 2.68.1 2.96.72.78 1.15 1.78 1.15 3 0 4.31-2.62 5.26-5.11 5.54.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 23.2 12 11.2 11.2 0 0 0 12 .8Z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="M9.5 21h5M12 3a6 6 0 0 0-3.7 10.7c.6.5 1.2 1.2 1.2 2.3h5c0-1.1.6-1.8 1.2-2.3A6 6 0 0 0 12 3Z"/><path d="M10 18h4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <header class="site-header" id="topo">
+    <div class="container header-inner">
+      <a class="brand" href="#topo" aria-label="Onda Music — início">
+        <img class="brand-logo" src="assets/logo.png" alt="" width="40" height="40">
+        <span class="brand-name">Onda <span class="brand-sub">Music</span></span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Navegação principal">
+        <a href="#por-que">Por que o Onda</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#download">Baixar</a>
+        <a href="#faq">Dúvidas</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm hide-sm" href="https://github.com/buenomarcoslima/Onda-Music" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="#download">Baixar grátis</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu">
+          <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="hero-titulo">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Grátis · Código aberto · Sem cadastro</p>
+          <h1 id="hero-titulo">A música é sua.<br>O player <span class="grad">também.</span></h1>
+          <p class="lead">
+            O <strong>Onda Music</strong> é um player leve para Windows e Android que busca, toca e baixa
+            o que você quer ouvir — sem criar conta, sem anúncios e sem depender de nuvem.
+            Seus favoritos, playlists e histórico ficam no seu aparelho.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary btn-lg" href="https://github.com/buenomarcoslima/Onda-Music/releases/latest/download/Onda.exe">
+              <svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>
+              <span><span class="btn-line">Baixar para Windows</span><small>Onda.exe · x64 · portátil</small></span>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/buenomarcoslima/Onda-Music/releases/latest/download/Onda.apk">
+              <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+              <span><span class="btn-line">Baixar para Android</span><small>Onda.apk · celular, tablet e TV</small></span>
+            </a>
+          </div>
+          <ul class="hero-points" aria-label="Destaques">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Software livre (GPL-3.0)</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Zero anúncios e rastreadores</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Funciona offline com seus downloads</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="mock-glow" aria-hidden="true"></div>
+          <div class="app-preview" role="img" aria-label="Prévia da interface do Onda Music no Windows: menu lateral, cartões de músicas recentes e barra de reprodução na parte de baixo.">
+            <div class="app-titlebar">
+              <span class="tb-logo"><img src="assets/logo.png" alt="" width="16" height="16"> Onda</span>
+              <span class="tb-controls" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+            <div class="app-body">
+              <aside class="app-side">
+                <div class="app-side-card">
+                  <span class="side-item is-active"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg> Início</span>
+                  <span class="side-item"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg> Buscar</span>
+                </div>
+                <div class="app-side-card app-side-lib">
+                  <span class="side-head">Sua biblioteca</span>
+                  <span class="side-item"><span class="thumb thumb-fav"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span> Favoritos</span>
+                  <span class="side-item"><span class="thumb thumb-dl"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span> Downloads</span>
+                  <span class="side-item"><span class="thumb thumb-pl"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span> Para viajar</span>
+                  <span class="side-item"><span class="thumb thumb-pl2"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span> Foco total</span>
+                </div>
+              </aside>
+              <div class="app-main">
+                <div class="app-main-glow" aria-hidden="true"></div>
+                <p class="app-hello">Boa noite</p>
+                <div class="app-row">
+                  <span class="app-h">Tocou recentemente</span>
+                  <span class="app-more">ver tudo</span>
+                </div>
+                <div class="app-cards">
+                  <div class="app-card">
+                    <div class="cover cover-1"><span class="cover-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+                    <span class="card-title">Horizonte</span><span class="card-sub">Onda Sonora</span>
+                  </div>
+                  <div class="app-card">
+                    <div class="cover cover-2"><span class="cover-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+                    <span class="card-title">Maré Alta</span><span class="card-sub">Lua do Mar</span>
+                  </div>
+                  <div class="app-card">
+                    <div class="cover cover-3"><span class="cover-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+                    <span class="card-title">Vento Sul</span><span class="card-sub">Trilha Azul</span>
+                  </div>
+                  <div class="app-card">
+                    <div class="cover cover-4"><span class="cover-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+                    <span class="card-title">Entardecer</span><span class="card-sub">Cais 12</span>
+                  </div>
+                </div>
+                <div class="app-row app-row-2">
+                  <span class="app-h">Sua semana</span>
+                  <span class="app-more">mais ouvidas</span>
+                </div>
+                <div class="app-list">
+                  <div class="app-track"><span class="cover cover-sq cover-2"></span><span class="track-meta"><b>Maré Alta</b><i>Lua do Mar</i></span><span class="track-time">3:42</span></div>
+                  <div class="app-track"><span class="cover cover-sq cover-1"></span><span class="track-meta"><b>Horizonte</b><i>Onda Sonora</i></span><span class="track-time">4:05</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="app-player">
+              <div class="player-now">
+                <span class="cover cover-sq cover-1"></span>
+                <span class="track-meta"><b>Horizonte</b><i>Onda Sonora</i></span>
+                <svg class="icon accent" aria-hidden="true"><use href="#i-heart-fill"/></svg>
+              </div>
+              <div class="player-center">
+                <div class="player-btns">
+                  <svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg>
+                  <svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg>
+                  <span class="player-play"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+                  <svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>
+                </div>
+                <div class="player-progress"><span>1:24</span><span class="bar"><i></i></span><span>4:05</span></div>
+              </div>
+              <div class="player-right">
+                <svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>
+                <span class="vol"><i></i></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="float-chip chip-a">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <span><b>Sem conta</b>Abra e toque</span>
+          </div>
+          <div class="float-chip chip-b">
+            <svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>
+            <span><b>Sync por PIN</b>PC ↔ celular no Wi-Fi</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <ul class="stats" aria-label="Em números">
+          <li><strong>0</strong><span>contas ou logins</span></li>
+          <li><strong>0</strong><span>anúncios</span></li>
+          <li><strong>0</strong><span>rastreadores</span></li>
+          <li><strong>100%</strong><span>dos dados no seu aparelho</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ POR QUE ============ -->
+    <section class="section" id="por-que" aria-labelledby="por-que-titulo">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">Por que usar o Onda</p>
+          <h2 id="por-que-titulo">Menos burocracia.<br>Mais música.</h2>
+          <p class="section-lead">
+            Você não precisa entregar seu e-mail, aceitar anúncios ou pagar uma mensalidade para ouvir
+            o que gosta. O Onda foi feito para abrir rápido, tocar bem e sair da frente.
+          </p>
+        </div>
+
+        <div class="benefits">
+          <article class="benefit benefit-lg" data-reveal>
+            <span class="benefit-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3>Privacidade por padrão</h3>
+            <p>
+              Nenhum cadastro, nenhum login, nenhuma telemetria e nenhum servidor do Onda.
+              Favoritos, playlists, histórico e cache ficam gravados apenas no seu computador ou celular.
+              Seus hábitos de escuta não viram produto.
+            </p>
+            <ul class="tick-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Sem conta, e-mail ou telefone</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Sem anúncios e sem rastreamento</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Biblioteca exportável em um arquivo</li>
+            </ul>
+          </article>
+
+          <article class="benefit" data-reveal>
+            <span class="benefit-icon"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg></span>
+            <h3>Leve de verdade</h3>
+            <p>
+              Tecnologia nativa em cada plataforma — WPF no Windows e Jetpack Compose no Android —
+              com cache inteligente e virtualização de listas. Abre rápido e consome pouco, mesmo em
+              máquinas modestas.
+            </p>
+          </article>
+
+          <article class="benefit" data-reveal>
+            <span class="benefit-icon"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg></span>
+            <h3>Do PC para o celular sem nuvem</h3>
+            <p>
+              Na mesma rede Wi-Fi, um aparelho mostra um PIN e o outro digita. Pronto: favoritos,
+              playlists e histórico se juntam nos dois lados, sem passar por servidor nenhum.
+            </p>
+          </article>
+
+          <article class="benefit" data-reveal>
+            <span class="benefit-icon"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span>
+            <h3>Grátis, aberto e seu</h3>
+            <p>
+              Sem planos, sem assinatura e sem funções bloqueadas. O código é aberto sob a licença
+              GPL-3.0 e pode ser auditado, estudado e melhorado por qualquer pessoa.
+            </p>
+          </article>
+        </div>
+
+        <div class="compare" data-reveal>
+          <div class="compare-head">
+            <h3>Onda Music <span>vs.</span> apps de streaming por assinatura</h3>
+            <p>Uma comparação honesta para você decidir com calma.</p>
+          </div>
+          <div class="table-wrap" role="region" aria-label="Tabela comparativa entre Onda Music e apps de streaming por assinatura" tabindex="0">
+            <table class="compare-table">
+              <caption class="sr-only">Comparação entre Onda Music e apps de streaming por assinatura</caption>
+              <thead>
+                <tr>
+                  <th scope="col">O que importa</th>
+                  <th scope="col" class="col-onda">Onda Music</th>
+                  <th scope="col">Streaming por assinatura</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Começar a ouvir</th><td class="col-onda"><span class="yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Baixou, abriu, tocou</span></td><td>Cadastro, login e plano</td></tr>
+                <tr><th scope="row">Anúncios entre músicas</th><td class="col-onda"><span class="yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Nunca</span></td><td>No plano grátis</td></tr>
+                <tr><th scope="row">Custo</th><td class="col-onda"><span class="yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Grátis, sem assinatura</span></td><td>Mensalidade para ouvir sem limites</td></tr>
+                <tr><th scope="row">Onde ficam seus dados</th><td class="col-onda"><span class="yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Só no seu aparelho</span></td><td>Servidores da empresa</td></tr>
+                <tr><th scope="row">Sincronizar PC e celular</th><td class="col-onda"><span class="yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> PIN na rede Wi-Fi, sem nuvem</span></td><td>Depende dos servidores</td></tr>
+                <tr><th scope="row">Ouvir offline</th><td class="col-onda"><span class="yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Com seus downloads</span></td><td>Geralmente só em planos pagos</td></tr>
+                <tr><th scope="row">Código aberto e auditável</th><td class="col-onda"><span class="yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Sim, GPL-3.0</span></td><td>Não</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RECURSOS ============ -->
+    <section class="section section-alt" id="recursos" aria-labelledby="recursos-titulo">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">Recursos</p>
+          <h2 id="recursos-titulo">Tudo o que um bom player precisa.</h2>
+          <p class="section-lead">
+            Busca, organização, reprodução em segundo plano e downloads — nos dois sistemas, com o mesmo
+            cuidado e sem enfeites que atrapalham.
+          </p>
+        </div>
+
+        <div class="features">
+          <article class="feature" data-reveal>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+            <h3>Busca online direta</h3>
+            <p>Digite o nome da música ou cole um link. O Onda encontra a melhor fonte de áudio e começa a tocar sem abrir o navegador.</p>
+          </article>
+          <article class="feature" data-reveal>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span>
+            <h3>Favoritos e playlists</h3>
+            <p>Toque no coração para guardar em Favoritos e monte playlists locais do seu jeito, com quantas músicas quiser.</p>
+          </article>
+          <article class="feature" data-reveal>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+            <h3>Downloads para ouvir offline</h3>
+            <p>Baixe somente o áudio ou o vídeo em MP4, MKV ou WebM, escolhendo a qualidade. Acompanhe o progresso e toque offline depois.</p>
+          </article>
+          <article class="feature" data-reveal>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></span>
+            <h3>Sua semana e Redescubra</h3>
+            <p>O histórico vira ponto de partida: veja as mais ouvidas dos últimos 7 dias e relembre favoritas que não tocam há 30 dias.</p>
+          </article>
+          <article class="feature" data-reveal>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg></span>
+            <h3>Sincronização por PIN na rede</h3>
+            <p>Junte a biblioteca do PC com a do celular, tablet ou TV na mesma rede Wi-Fi digitando um PIN. Sem nuvem e sem conta.</p>
+          </article>
+          <article class="feature" data-reveal>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg></span>
+            <h3>Player flutuante e em segundo plano</h3>
+            <p>No Windows, um ponto no topo da tela controla a música sem roubar o foco; fechar a janela mantém tudo tocando na bandeja. No Android, nada para na notificação.</p>
+          </article>
+          <article class="feature" data-reveal>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3>Atualização automática verificada</h3>
+            <p>O Onda avisa quando há versão nova, baixa o arquivo, confere a integridade e instala com um clique — no PC e no Android.</p>
+          </article>
+          <article class="feature" data-reveal>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>
+            <h3>Tema escuro e cache inteligente</h3>
+            <p>Interface escura de alto contraste, navegação por teclado e cache de reprodução configurável para economizar dados e disco.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMO FUNCIONA ============ -->
+    <section class="section" id="como-funciona" aria-labelledby="como-titulo">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">Como funciona</p>
+          <h2 id="como-titulo">Do download à primeira música em minutos.</h2>
+        </div>
+        <ol class="steps">
+          <li class="step" data-reveal>
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Baixe e abra</h3>
+            <p>No Windows, é um executável portátil: não precisa instalar nem baixar o .NET. Na primeira execução, o Onda prepara sozinho os componentes de áudio de que precisa. No Android, instale o APK e pronto.</p>
+          </li>
+          <li class="step" data-reveal>
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Busque ou cole um link</h3>
+            <p>Encontre a música pelo nome ou cole um link direto. Toque na hora, favorite, monte playlists e deixe o histórico registrar o que você mais gosta.</p>
+          </li>
+          <li class="step" data-reveal>
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Baixe, organize e leve</h3>
+            <p>Baixe para ouvir offline, exporte a biblioteca ou sincronize com outro aparelho pelo PIN na rede Wi-Fi. Tudo continua seu, em qualquer lugar.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ DOWNLOAD ============ -->
+    <section class="section section-download" id="download" aria-labelledby="download-titulo">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">Baixar</p>
+          <h2 id="download-titulo">Escolha o seu aparelho.</h2>
+          <p class="section-lead">
+            Grátis, sem cadastro e com o mesmo formato de biblioteca nas duas versões.
+            Todas as versões ficam na página de releases do GitHub.
+          </p>
+        </div>
+
+        <div class="downloads">
+          <article class="download-card" data-reveal>
+            <div class="download-top">
+              <span class="download-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span>
+              <div>
+                <h3>Onda para Windows</h3>
+                <p class="download-badge">Windows 10/11 x64 · executável portátil</p>
+              </div>
+            </div>
+            <ul class="tick-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Um único arquivo <code>Onda.exe</code>, com .NET incluído</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Não precisa instalar; configurações em <code>%LOCALAPPDATA%\Onda</code></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Fechar a janela continua tocando na bandeja do sistema</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Ponto flutuante no topo da tela para controlar a música</li>
+            </ul>
+            <a class="btn btn-primary btn-md btn-block" href="https://github.com/buenomarcoslima/Onda-Music/releases/latest/download/Onda.exe">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Baixar <code>Onda.exe</code>
+            </a>
+          </article>
+
+          <article class="download-card" data-reveal>
+            <div class="download-top">
+              <span class="download-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
+              <div>
+                <h3>Onda para Android</h3>
+                <p class="download-badge">Android 10 ou mais novo · celular, tablet e TV</p>
+              </div>
+            </div>
+            <ul class="tick-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Instale o <code>Onda.apk</code> permitindo “instalar apps desconhecidos”</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Reprodução em segundo plano com controles na notificação</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Tema escuro, downloads offline e cache de áudio</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Sincroniza com o PC ou outro aparelho por PIN no Wi-Fi</li>
+            </ul>
+            <a class="btn btn-secondary btn-md btn-block" href="https://github.com/buenomarcoslima/Onda-Music/releases/latest/download/Onda.apk">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Baixar <code>Onda.apk</code>
+            </a>
+          </article>
+        </div>
+
+        <div class="download-note" data-reveal>
+          <p>
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <span>Quer conferir o arquivo? Baixe o <a href="https://github.com/buenomarcoslima/Onda-Music/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a> e compare o hash, ou veja todas as versões em <a href="https://github.com/buenomarcoslima/Onda-Music/releases">Releases</a>.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section section-alt" id="faq" aria-labelledby="faq-titulo">
+      <div class="container faq-grid">
+        <div class="section-head faq-head" data-reveal>
+          <p class="eyebrow">Dúvidas frequentes</p>
+          <h2 id="faq-titulo">Perguntas diretas, respostas curtas.</h2>
+          <p class="section-lead">Não achou o que procurava? Abra uma issue no <a href="https://github.com/buenomarcoslima/Onda-Music/issues">GitHub</a>.</p>
+        </div>
+
+        <div class="faq-list" data-reveal>
+          <details class="faq-item">
+            <summary>O Onda Music é realmente gratuito?</summary>
+            <p>Sim. Não há plano pago, anúncio, assinatura nem recurso bloqueado. O projeto é software livre sob a licença GNU GPL-3.0 e pode ser usado, estudado e compartilhado por qualquer pessoa.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Preciso criar alguma conta?</summary>
+            <p>Não. O Onda não tem login, cadastro, e-mail ou telefone. Você baixa, abre e começa a usar. Também não há telemetria nem coleta de dados de uso.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Onde ficam meus favoritos, playlists e histórico?</summary>
+            <p>No seu aparelho. No Windows, em <code>%LOCALAPPDATA%\Onda</code>; no Android, na pasta privada do aplicativo. Nada é enviado para servidores. Você pode exportar e importar a biblioteca em um arquivo para levar de um aparelho a outro.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Como funciona a sincronização pela rede Wi-Fi?</summary>
+            <p>Os dois aparelhos precisam estar na mesma rede. Um escolhe <strong>Receber</strong> e mostra um PIN; o outro escolhe <strong>Enviar</strong> e digita o PIN. As bibliotecas são juntadas preservando o que existe em cada lado, sem apagar nada que só esteja em um deles. Nenhum dado passa por nuvem.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Funciona sem internet?</summary>
+            <p>Sim, para o que você já baixou ou tem em cache. A busca online e os downloads precisam de conexão. No Windows, a primeira execução também usa a internet para preparar os componentes de áudio.</p>
+          </details>
+          <details class="faq-item">
+            <summary>O Onda é seguro?</summary>
+            <p>O código é aberto e auditável. Não há servidor próprio do Onda, os arquivos baixados ficam onde você escolher e as atualizações são conferidas por hash antes de instalar. Ainda assim, use apenas em fontes confiáveis e baixe somente conteúdo que você tem permissão para acessar.</p>
+          </details>
+          <details class="faq-item">
+            <summary>De onde vêm as músicas?</summary>
+            <p>O Onda procura em fontes públicas de áudio na internet. Respeite os direitos autorais e os termos de uso de cada fonte: baixe e ouça apenas conteúdo que você tem direito de acessar.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Qual a diferença entre as versões do Windows e do Android?</summary>
+            <p>As duas foram feitas para cada plataforma — WPF no Windows e Jetpack Compose no Android — e compartilham o mesmo formato de biblioteca e o mesmo protocolo de sincronização. Por isso, favoritos, playlists e histórico circulam entre PC, celular, tablet e Android TV sem conversão.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA FINAL ============ -->
+    <section class="cta-final" aria-labelledby="cta-titulo">
+      <div class="container">
+        <div class="cta-box" data-reveal>
+          <div class="cta-glow" aria-hidden="true"></div>
+          <h2 id="cta-titulo">Pare de criar contas.<br>Comece a ouvir.</h2>
+          <p>Baixe o Onda Music agora e tenha um player leve, seu de verdade — no PC e no celular.</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/buenomarcoslima/Onda-Music/releases/latest/download/Onda.exe">
+              <svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg> Baixar para Windows
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/buenomarcoslima/Onda-Music/releases/latest/download/Onda.apk">
+              <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Baixar para Android
+            </a>
+          </div>
+          <p class="cta-small">Grátis · código aberto · sem cadastro</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#topo" aria-label="Onda Music — voltar ao topo">
+          <img class="brand-logo" src="assets/logo.png" alt="" width="36" height="36">
+          <span class="brand-name">Onda <span class="brand-sub">Music</span></span>
+        </a>
+        <p>Player de música leve, livre e local para Windows e Android. Sua música, suas regras.</p>
+      </div>
+      <nav class="footer-col" aria-label="Produto">
+        <h3>Produto</h3>
+        <a href="#por-que">Por que o Onda</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#download">Baixar</a>
+        <a href="#faq">Dúvidas</a>
+      </nav>
+      <nav class="footer-col" aria-label="Projeto">
+        <h3>Projeto</h3>
+        <a href="https://github.com/buenomarcoslima/Onda-Music" target="_blank" rel="noopener">Código no GitHub</a>
+        <a href="https://github.com/buenomarcoslima/Onda-Music/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/buenomarcoslima/Onda-Music/blob/main/RELEASE_NOTES.md" target="_blank" rel="noopener">Notas da versão</a>
+        <a href="https://github.com/buenomarcoslima/Onda-Music/blob/main/LICENSE" target="_blank" rel="noopener">Licença GPL-3.0</a>
+        <a href="https://github.com/buenomarcoslima/Onda-Music/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Licenças de terceiros</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span id="ano">2026</span> Onda Music · Software livre sob a GNU GPL-3.0 · Ícone por <a href="https://icons8.com" target="_blank" rel="noopener">Icons8</a></p>
+      <p class="footer-note">Use os downloads apenas para conteúdo que você tenha permissão para acessar, respeitando direitos autorais e os termos de uso das fontes de áudio.</p>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

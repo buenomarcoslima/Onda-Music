@@ -7,6 +7,8 @@ e para **Android** (celular, tablet e Android TV).
 ## Baixar
 
 Os arquivos ficam na [versão mais recente](https://github.com/buenomarcoslima/Onda-Music/releases/latest).
+A apresentação do projeto está no site: <https://buenomarcoslima.github.io/Onda-Music/>
+(arquivos em [`site/`](site/), publicados pelo workflow `pages.yml`).
 
 - **Windows x64:** baixe `Onda.exe` e execute. O .NET já vem incluído.
   A primeira execução precisa de internet para preparar os componentes de áudio
@@ -23,6 +25,7 @@ Os arquivos ficam na [versão mais recente](https://github.com/buenomarcoslima/O
 | [`windows/`](windows/) | Projeto do PC (WPF, .NET 8). Detalhes em [windows/LEIA-ME.md](windows/LEIA-ME.md). |
 | [`android/`](android/) | Projeto Android (Kotlin + Jetpack Compose, Media3). Detalhes em [android/LEIA-ME.md](android/LEIA-ME.md). |
 | `.github/workflows/` | Compilação e publicação automáticas. |
+| [`site/`](site/) | Página de apresentação (GitHub Pages), em [`site/README.md`](site/README.md). |
 | [`docs/`](docs/) | Documentação técnica (por exemplo, o [formato da biblioteca](docs/formato-biblioteca.md) e a [sincronização pela rede](docs/sincronizacao.md)). |
 | `tests/` | Testes do PC (`tests/Onda.Tests`) e casos compartilhados com o Android (`tests/biblioteca`, `tests/sincronizacao`). |
 
