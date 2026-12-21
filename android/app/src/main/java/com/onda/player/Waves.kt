@@ -217,14 +217,13 @@ fun WaveDriver(
     playing: Boolean,
     intensity: WaveIntensity = Look.intensity,
     reduceMotion: Boolean = Look.reduceMotion,
-    forceSaver: Boolean = false,
     crestGlow: Boolean = Look.crestGlow,
     content: @Composable () -> Unit
 ) {
     val system = rememberSystemMotion()
     val clock = remember { WaveClock() }
     val still = reduceMotion || system.animationsOff || LocalInspectionMode.current
-    val saver = forceSaver || system.powerSave
+    val saver = system.powerSave
     val scene = remember(clock, intensity, still, saver, crestGlow, system) {
         WaveScene(clock, intensity, still, saver, crestGlow, system.animationsOff)
     }
