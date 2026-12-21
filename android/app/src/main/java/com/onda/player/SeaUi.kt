@@ -31,10 +31,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 
-// Peças do visual de ondas. Quem ainda não tem esse visual (tablet e TV) não passa por aqui.
+// Peças do visual de ondas, do celular e do tablet. A TV não passa por aqui.
 
 /** Telas que já usam o visual de ondas. */
-val Form.sea: Boolean get() = this == Form.Phone
+val Form.sea: Boolean get() = this != Form.Tv
+
+/** Tela baixa (celular deitado): cabeçalhos e menu encolhem para sobrar lista. */
+val shortScreen: Boolean
+    @Composable get() = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480
 
 /** Espaço livre no fim das listas (maior quando o mini player flutua sobre elas). */
 val LocalListBottom = compositionLocalOf { 24.dp }
@@ -54,7 +58,9 @@ fun SeaBackground(modifier: Modifier = Modifier) {
     if (LocalWaveScene.current.intensity != WaveIntensity.Ocean) return
     Box(modifier.fillMaxSize().background(WaveVeil.OceanBackground)) {
         // 0.42 (o conceito usa 0.55): acima disso o texto cinza das listas fica abaixo de 4,5:1 na crista.
-        OndaFundo(Modifier.fillMaxWidth().height(360.dp).align(Alignment.BottomCenter).alpha(0.42f), amplitude = 10f)
+        // Sem a barra de baixo (telas largas), as listas chegam à parte mais clara do mar: suaviza mais.
+        val strength = if (LocalForm.current == Form.Wide) 0.24f else 0.42f
+        OndaFundo(Modifier.fillMaxWidth().fillMaxHeight(0.46f).align(Alignment.BottomCenter).alpha(strength), amplitude = 10f)
     }
 }
 
@@ -65,10 +71,16 @@ fun SeaHeader(
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val ocean = LocalWaveScene.current.intensity == WaveIntensity.Ocean
-    val height = if (onBack != null) 112.dp else if (ocean) 156.dp else 136.dp
+    val short = shortScreen
+    val height = when {
+        short -> 96.dp
+        LocalForm.current == Form.Wide -> 150.dp
+        onBack != null -> 112.dp
+        else -> if (ocean) 156.dp else 136.dp
+    }
     val type = LocalOndaType.current
     SeaBand(Modifier.heightIn(min = height), waveTop = if (ocean) 0.dp else 34.dp) {
-        Column(Modifier.padding(start = if (onBack != null) Space.Xs else Space.L, end = Space.S, top = Space.S, bottom = Space.Xl)) {
+        Column(Modifier.padding(start = if (onBack != null) Space.Xs else Space.L, end = Space.S, top = if (short) 0.dp else Space.S, bottom = if (short) Space.M else Space.Xl)) {
             Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) {
                     IconButton(onClick = onBack, modifier = Modifier.focusRing(CircleShape)) {
@@ -154,7 +166,7 @@ fun EmptySea(text: String, title: String? = null, action: String? = null, onActi
     val shape = RoundedCornerShape(Radius.M)
     val type = LocalOndaType.current
     Box(
-        Modifier.padding(horizontal = Space.L, vertical = Space.M).fillMaxWidth().clip(shape)
+        Modifier.padding(horizontal = Space.L, vertical = Space.M).widthIn(max = 680.dp).fillMaxWidth().clip(shape)
             .background(Brush.verticalGradient(listOf(Pal.Bg2, Pal.Sea0)))
     ) {
         OndaFundo(Modifier.fillMaxWidth().height(72.dp).align(Alignment.BottomCenter), amplitude = 12f, layers = 2)
@@ -184,7 +196,7 @@ fun SettingsTitle(text: String) {
 fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     Column(
-        Modifier.padding(start = Space.L, end = Space.L, bottom = Space.L).fillMaxWidth().clip(shape)
+        Modifier.padding(start = Space.L, end = Space.L, bottom = Space.L).widthIn(max = 680.dp).fillMaxWidth().clip(shape)
             .background(Pal.Bg1.copy(alpha = 0.86f)).border(1.dp, Pal.Line, shape).padding(Space.L)
     ) { CompositionLocalProvider(LocalMutedSize provides LocalOndaType.current.body.fontSize) { content() } }
 }

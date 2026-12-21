@@ -41,13 +41,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import coil.compose.AsyncImage
 
-// Celular: barra de baixo, mini player flutuante e "Tocando agora" com ondas.
+// Barra de baixo do celular; mini player e "Tocando agora" com ondas, usados também no tablet.
 
 private val PhoneTabs = listOf(Tab.Home, Tab.Search, Tab.Library)
 private val BarHeight = 64.dp
 
+/** Fundo e regras comuns ao celular e ao tablet. */
 @Composable
-fun PhoneLayout(content: @Composable (Tab) -> Unit) {
+fun SeaScaffold(content: @Composable () -> Unit) {
     val scene = LocalWaveScene.current
     val covered = Nav.showNow
     val bigText = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
@@ -58,18 +59,30 @@ fun PhoneLayout(content: @Composable (Tab) -> Unit) {
     ) {
         Box(Modifier.fillMaxSize().then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)) {
             SeaBackground()
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
-                    TabContent(content)
-                    if (Player.current != null) PhoneMiniPlayer(
-                        onOpen = { Nav.showNow = true },
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(Space.S)
-                    )
-                }
-                PhoneBar()
-            }
+            content()
         }
+    }
+}
+
+/** Conteúdo da aba, com o mini player flutuando embaixo. */
+@Composable
+fun SeaContent(insets: WindowInsets, miniMargin: androidx.compose.ui.unit.Dp, content: @Composable (Tab) -> Unit) {
+    Box(Modifier.fillMaxSize().windowInsetsPadding(insets)) {
+        TabContent(content)
+        if (Player.current != null) SeaMiniPlayer(
+            onOpen = { Nav.showNow = true },
+            modifier = Modifier.align(Alignment.BottomCenter).padding(miniMargin)
+        )
+    }
+}
+
+@Composable
+fun PhoneLayout(content: @Composable (Tab) -> Unit) = SeaScaffold {
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            SeaContent(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal), Space.S, content)
+        }
+        PhoneBar()
     }
 }
 
@@ -122,7 +135,7 @@ private fun statusLine(t: Track): String =
     else listOf("Pausado", t.channel).filter { it.isNotBlank() }.joinToString(" · ")
 
 @Composable
-private fun PhoneMiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+private fun SeaMiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val t = Player.current ?: return
     val pos by rememberPosition(1000)
     val dur = Player.duration()
@@ -154,6 +167,9 @@ private fun PhoneMiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
                     }
                 }
             }
+            if (LocalForm.current == Form.Wide) IconButton(onClick = { Player.previous() }, modifier = Modifier.focusRing(CircleShape)) {
+                Icon(Icons.Rounded.SkipPrevious, "Anterior", tint = Pal.TextC, modifier = Modifier.size(28.dp))
+            }
             IconButton(onClick = { Player.togglePlay() }, modifier = Modifier.focusRing(CircleShape)) {
                 PlayPauseIcon(30)
             }
@@ -180,7 +196,7 @@ private fun PlayPauseIcon(size: Int) = Icon(
 
 /** Sobe a partir do mini player; com menos movimento, só aparece. */
 @Composable
-fun PhoneNowPlaying(onClose: () -> Unit) {
+fun SeaNowPlaying(onClose: () -> Unit) {
     val still = reducedMotion
     AnimatedVisibility(
         Nav.showNow && Player.current != null,
@@ -194,7 +210,6 @@ private fun NowPlayingSheet(onClose: () -> Unit) {
     val t = Player.current ?: return
     var showPl by remember { mutableStateOf(false) }
     var showDl by remember { mutableStateOf(false) }
-    val type = LocalOndaType.current
 
     Surface(Modifier.fillMaxSize(), color = Pal.Bg0) {
         if (LocalWaveScene.current.intensity == WaveIntensity.Ocean) Box(Modifier.fillMaxSize().background(WaveVeil.OceanBackground))
@@ -203,54 +218,95 @@ private fun NowPlayingSheet(onClose: () -> Unit) {
             Box(Modifier.fillMaxSize().background(WaveVeil.NowPlaying))
         }
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            val cover = minOf(268.dp, maxWidth - 48.dp, maxHeight * 0.4f)
-            // Rola só quando não cabe (telas baixas ou letra grande do sistema).
-            Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
-                    .padding(horizontal = Space.Xl, vertical = Space.S),
-                verticalArrangement = Arrangement.SpaceBetween, horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onClose, modifier = Modifier.focusRing(CircleShape)) {
-                        Icon(Icons.Rounded.KeyboardArrowDown, "Fechar", tint = Pal.TextC, modifier = Modifier.size(32.dp))
-                    }
-                    Text("TOCANDO AGORA", Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        style = type.caption.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em), color = Pal.Text2)
-                    Spacer(Modifier.size(48.dp))
+            val screen = maxHeight
+            val sideCover = minOf(340.dp, maxWidth * 0.36f, maxHeight - 48.dp)
+            // As colunas rolam só quando não cabem (telas baixas ou letra grande do sistema).
+            if (maxWidth > maxHeight) Row(Modifier.fillMaxSize().padding(horizontal = Space.L)) {
+                CloseButton(onClose)
+                Box(Modifier.weight(0.85f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    NowCover(t, sideCover)
                 }
-                NowCover(t, cover)
-                Column(Modifier.fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(t.title, style = type.playerTitle, color = Pal.TextC, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(t.channel, style = type.body, color = Pal.Text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        val fav = Library.isFavorite(t.id)
-                        IconButton(onClick = { Library.toggleFavorite(t) }, modifier = Modifier.focusRing(CircleShape)) {
-                            Icon(if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                if (fav) "Tirar dos favoritos" else "Favoritar", tint = if (fav) Pal.Coral else Pal.Text2)
-                        }
-                    }
-                    Row(Modifier.heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (Player.error != null) Text(Player.error!!, style = type.caption, color = Pal.Coral)
-                        else if (Player.buffering) { Bubbles(Modifier.padding(end = 6.dp)); Text("Carregando…", style = type.caption, color = Pal.Text2) }
-                    }
-                    SeekBar()
+                Column(
+                    Modifier.weight(1f).align(Alignment.CenterVertically).verticalScroll(rememberScrollState())
+                        .padding(horizontal = Space.L, vertical = Space.S)
+                ) {
+                    NowLabel()
+                    if (screen >= 480.dp) Spacer(Modifier.height(Space.L))
+                    NowDetails(t)
+                    NowButtons()
+                    NowActions({ showPl = true }, { showDl = true })
                 }
-                NowButtons()
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    IconButton(onClick = { showPl = true }, modifier = Modifier.focusRing(CircleShape)) {
-                        Icon(Icons.AutoMirrored.Rounded.QueueMusic, "Adicionar à playlist", tint = Pal.Text2)
+            } else {
+                val cover = if (maxWidth >= 600.dp) minOf(440.dp, maxHeight * 0.42f) else minOf(268.dp, maxWidth - 48.dp, maxHeight * 0.4f)
+                Column(
+                    Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                        .heightIn(min = screen).padding(horizontal = Space.Xl, vertical = Space.S),
+                    verticalArrangement = Arrangement.SpaceBetween, horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        CloseButton(onClose)
+                        NowLabel(Modifier.weight(1f))
+                        Spacer(Modifier.size(48.dp))
                     }
-                    IconButton(onClick = { showDl = true }, modifier = Modifier.focusRing(CircleShape)) {
-                        Icon(Icons.Rounded.Download, "Baixar", tint = Pal.Text2)
-                    }
+                    NowCover(t, cover)
+                    NowDetails(t)
+                    NowButtons()
+                    NowActions({ showPl = true }, { showDl = true })
                 }
             }
         }
     }
     if (showPl) AddToPlaylistDialog(t) { showPl = false }
     if (showDl) DownloadDialog(t) { showDl = false }
+}
+
+@Composable
+private fun CloseButton(onClose: () -> Unit) {
+    IconButton(onClick = onClose, modifier = Modifier.focusRing(CircleShape)) {
+        Icon(Icons.Rounded.KeyboardArrowDown, "Fechar", tint = Pal.TextC, modifier = Modifier.size(32.dp))
+    }
+}
+
+@Composable
+private fun NowLabel(modifier: Modifier = Modifier) = Text(
+    "TOCANDO AGORA", modifier, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    style = LocalOndaType.current.caption.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em), color = Pal.Text2
+)
+
+/** Nome, artista, favorito, situação e progresso. */
+@Composable
+private fun NowDetails(t: Track) {
+    val type = LocalOndaType.current
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(t.title, style = type.playerTitle, color = Pal.TextC, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(t.channel, style = type.body, color = Pal.Text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            val fav = Library.isFavorite(t.id)
+            IconButton(onClick = { Library.toggleFavorite(t) }, modifier = Modifier.focusRing(CircleShape)) {
+                Icon(if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    if (fav) "Tirar dos favoritos" else "Favoritar", tint = if (fav) Pal.Coral else Pal.Text2)
+            }
+        }
+        Row(Modifier.heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (Player.error != null) Text(Player.error!!, style = type.caption, color = Pal.Coral)
+            else if (Player.buffering) { Bubbles(Modifier.padding(end = 6.dp)); Text("Carregando…", style = type.caption, color = Pal.Text2) }
+        }
+        SeekBar()
+    }
+}
+
+@Composable
+private fun NowActions(onPlaylist: () -> Unit, onDownload: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        IconButton(onClick = onPlaylist, modifier = Modifier.focusRing(CircleShape)) {
+            Icon(Icons.AutoMirrored.Rounded.QueueMusic, "Adicionar à playlist", tint = Pal.Text2)
+        }
+        IconButton(onClick = onDownload, modifier = Modifier.focusRing(CircleShape)) {
+            Icon(Icons.Rounded.Download, "Baixar", tint = Pal.Text2)
+        }
+    }
 }
 
 @Composable

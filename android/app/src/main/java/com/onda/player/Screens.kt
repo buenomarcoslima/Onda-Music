@@ -114,13 +114,13 @@ object LibState {
     var openKey by mutableStateOf<String?>(null)
     /** 0 = Tudo, 1 = Playlists */
     var filter by mutableIntStateOf(0)
-    /** Aba da Biblioteca no celular. */
+    /** Aba da Biblioteca no celular e no tablet. */
     var tab by mutableStateOf(LibTab.Favorites)
 }
 
 enum class LibTab(val label: String) { Favorites("Favoritos"), Playlists("Playlists"), History("Histórico"), Downloads("Downloads") }
 
-/** Abre a Biblioteca do celular em uma aba. */
+/** Abre a Biblioteca do celular ou do tablet em uma aba. */
 private fun openLibraryTab(tab: LibTab) {
     LibState.openKey = null
     LibState.tab = tab
@@ -164,7 +164,7 @@ fun DetailScreen(
     extraFor: (Track) -> List<Pair<String, () -> Unit>> = { emptyList() }
 ) {
     val form = LocalForm.current
-    val coverSize = when (form) { Form.Phone -> 128.dp; Form.Wide -> 168.dp; Form.Tv -> 190.dp }
+    val coverSize = when (form) { Form.Phone -> 128.dp; Form.Wide -> if (shortScreen) 104.dp else 168.dp; Form.Tv -> 190.dp }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalListBottom.current)) {
         if (form.sea) item {
             SeaBand(waveTop = 60.dp) {
@@ -260,6 +260,7 @@ fun HomeScreen() {
     val form = LocalForm.current
     val cols = when (form) { Form.Phone -> if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 1 else 2; Form.Wide -> 3; Form.Tv -> 4 }
     val cardSize = when (form) { Form.Phone -> 148.dp; Form.Wide -> 168.dp; Form.Tv -> 200.dp }
+    val short = shortScreen
     val greeting = remember {
         val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
         if (h < 12) "Bom dia" else if (h < 18) "Boa tarde" else "Boa noite"
@@ -277,7 +278,8 @@ fun HomeScreen() {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalListBottom.current)) {
         if (form.sea) item {
             SeaHeader("Início", greeting) {
-                IconButton(onClick = { Nav.tab = Tab.Settings }, modifier = Modifier.focusRing(CircleShape)) {
+                // No tablet, Ajustes fica no menu lateral.
+                if (form == Form.Phone) IconButton(onClick = { Nav.tab = Tab.Settings }, modifier = Modifier.focusRing(CircleShape)) {
                     Icon(Icons.Rounded.Settings, "Configurações", tint = Pal.TextC)
                 }
             }
@@ -291,7 +293,7 @@ fun HomeScreen() {
             }
         }
         if (form.sea) {
-            trackRow("Sua semana", "As que você mais ouviu nos últimos 7 dias", week, "w_", cardSize)
+            trackRow("Sua semana", "As que você mais ouviu nos últimos 7 dias", week, "w_", cardSize, grid = form == Form.Wide && !short)
             if (recent.isNotEmpty()) {
                 item { SectionTitle("Tocadas recentemente", "Ver tudo") { openLibraryTab(LibTab.History) } }
                 itemsIndexed(recent.take(5), key = { _, t -> "r_" + t.id }) { i, t -> TrackRow(t, onPlay = { Player.playList(recent, i) }) }
@@ -335,9 +337,28 @@ fun HomeScreen() {
     }
 }
 
+/** Capas em grade que ocupa a largura toda (pelo menos quatro por linha). */
+@Composable
+private fun TrackGrid(list: List<Track>) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+        val cols = (maxWidth / 190.dp).toInt().coerceAtLeast(4)
+        val size = maxWidth / cols
+        Column {
+            list.indices.chunked(cols).forEach { row ->
+                Row {
+                    row.forEach { i ->
+                        val t = list[i]
+                        CoverCard(t.title, t.channel, size, onClick = { Player.playList(list, i) }, thumb = t.thumb, highlight = Player.current?.id == t.id)
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** Seção do Início com uma fileira de faixas; tocar uma faixa toca a fileira a partir dela. Não aparece se estiver vazia. */
 private fun androidx.compose.foundation.lazy.LazyListScope.trackRow(
-    title: String, subtitle: String, list: List<Track>, keyPrefix: String, cardSize: Dp,
+    title: String, subtitle: String, list: List<Track>, keyPrefix: String, cardSize: Dp, grid: Boolean = false,
 ) {
     if (list.isEmpty()) return
     item {
@@ -345,6 +366,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.trackRow(
         Text(title, fontSize = if (sea) 18.sp else 22.sp, fontWeight = if (sea) FontWeight.SemiBold else FontWeight.Bold, color = Pal.TextC,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp).semantics { heading() })
         MutedText(subtitle, Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp))
+    }
+    if (grid) {
+        item { TrackGrid(list) }
+        return
     }
     item {
         LazyRow(contentPadding = PaddingValues(horizontal = 10.dp)) {
@@ -521,7 +546,7 @@ private fun LibraryRoot() {
     if (showNew) NameDialog("Nova playlist", "", { showNew = false }) { Library.createPlaylist(it) }
 }
 
-/** Biblioteca do celular: quatro abas, com favoritos, histórico e downloads à mão. */
+/** Biblioteca do celular e do tablet: quatro abas, com favoritos, histórico e downloads à mão. */
 @Composable
 private fun SeaLibrary() {
     var showNew by remember { mutableStateOf(false) }
@@ -777,13 +802,13 @@ fun SettingsScreen() {
     }
 }
 
-/** Configurações do celular, em cartões. As seções são as mesmas das outras telas, mais Aparência. */
+/** Configurações do celular e do tablet, em cartões. As seções são as mesmas das outras telas, mais Aparência. */
 @Composable
 private fun SeaSettings(mb: Float, onMb: (Float) -> Unit, used: Long, onUsed: (Long) -> Unit) {
     val ctx = LocalContext.current
     val systemStill = LocalWaveScene.current.systemStill
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        SeaHeader("Configurações", onBack = { Nav.tab = Tab.Home })
+        SeaHeader("Configurações", onBack = if (LocalForm.current == Form.Phone) ({ Nav.tab = Tab.Home }) else null)
         SettingsCard {
             SettingsTitle("Aparência")
             SettingsChoice(Icons.Rounded.Waves, "Intensidade das ondas", "Calmo: detalhe · Oceano: mar no app inteiro",
