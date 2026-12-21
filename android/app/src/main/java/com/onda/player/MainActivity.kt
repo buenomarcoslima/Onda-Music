@@ -57,7 +57,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleIntent(intent)
-        setContent { OndaTheme { Root() } }
+        setContent {
+            OndaTheme {
+                // Na TV não há ondas: nem o relógio delas é criado.
+                if (LocalForm.current == Form.Tv) Root() else WaveDriver(Player.isPlaying) { Root() }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -104,9 +109,12 @@ private fun Root() {
     ) { Nav.tab = Tab.Home }
 
     Box(Modifier.fillMaxSize().background(Pal.Bg0)) {
-        if (form == Form.Phone) PhoneLayout() else WideLayout(form)
-        if (Nav.showNow && Player.current != null) NowPlaying(onClose = { Nav.showNow = false })
-        else if (Nav.showNow) Nav.showNow = false
+        if (form == Form.Phone) PhoneLayout { Content(it) } else WideLayout(form)
+        // Celular deitado: a tela é mais larga que alta e usa as duas colunas de sempre.
+        val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+        if (form == Form.Phone && cfg.screenHeightDp >= cfg.screenWidthDp) PhoneNowPlaying(onClose = { Nav.showNow = false })
+        else if (Nav.showNow && Player.current != null) NowPlaying(onClose = { Nav.showNow = false })
+        if (Nav.showNow && Player.current == null) Nav.showNow = false
         if (Updater.showDialog) UpdateDialog()
     }
 }
@@ -118,35 +126,6 @@ private fun Content(tab: Tab) {
         Tab.Search -> SearchScreen()
         Tab.Library -> LibraryScreen()
         Tab.Settings -> SettingsScreen()
-    }
-}
-
-// ---------------------------------------------------------------- Celular: barra embaixo
-
-@Composable
-private fun PhoneLayout() {
-    Scaffold(
-        containerColor = Pal.Bg0,
-        bottomBar = {
-            Column {
-                if (Player.current != null) MiniPlayer(onOpen = { Nav.showNow = true })
-                NavigationBar(containerColor = Pal.Bg1) {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(
-                            selected = Nav.tab == t, onClick = { Nav.tab = t },
-                            icon = { Icon(t.icon, t.label) },
-                            label = { Text(t.label, fontSize = 11.sp, maxLines = 1) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Pal.AccentDark, selectedTextColor = Pal.Accent,
-                                indicatorColor = Pal.Action, unselectedIconColor = Pal.Muted, unselectedTextColor = Pal.Muted
-                            )
-                        )
-                    }
-                }
-            }
-        }
-    ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) { Content(Nav.tab) }
     }
 }
 
@@ -213,7 +192,7 @@ private fun WideLayout(form: Form) {
 // ---------------------------------------------------------------- Player
 
 @Composable
-private fun rememberPosition(intervalMs: Long): State<Long> {
+fun rememberPosition(intervalMs: Long): State<Long> {
     val pos = remember { mutableLongStateOf(Player.position()) }
     LaunchedEffect(Player.current?.id, Player.isPlaying) {
         while (true) {

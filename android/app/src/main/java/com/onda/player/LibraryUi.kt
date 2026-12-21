@@ -42,6 +42,7 @@ fun importText(s: MergeSummary): String {
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun LibrarySettingsSection() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -84,7 +85,7 @@ fun LibrarySettingsSection() {
         }
     }
 
-    Text("Biblioteca", fontWeight = FontWeight.SemiBold, color = Pal.TextC)
+    SettingsTitle("Biblioteca")
     if (!canPick) {
         MutedText("Exportar e importar a biblioteca usam o seletor de arquivos, que este aparelho não tem. " +
             "Para levar a biblioteca a outro aparelho, use Sincronizar pela rede, logo abaixo.",
@@ -93,12 +94,11 @@ fun LibrarySettingsSection() {
     }
     MutedText("Leve favoritos e playlists para outro aparelho. Importar junta com o que já existe aqui, " +
         "sem apagar nada que não tenha sido apagado no outro aparelho.", Modifier.padding(top = 4.dp, bottom = 8.dp))
-    Row {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(onClick = {
             try { exporter.launch("Onda-biblioteca-${LocalDate.now()}.json") }
             catch (_: Exception) { info = "Não foi possível abrir o seletor de arquivos." }
         }, modifier = Modifier.focusRing(RoundedCornerShape(50))) { Text("Exportar biblioteca") }
-        Spacer(Modifier.width(10.dp))
         OutlinedButton(onClick = {
             try { importer.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
             catch (_: Exception) { info = "Não foi possível abrir o seletor de arquivos." }

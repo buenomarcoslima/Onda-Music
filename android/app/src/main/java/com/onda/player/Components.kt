@@ -88,6 +88,10 @@ fun IconCover(size: Dp, icon: ImageVector, radius: Dp = 8.dp, thumb: String? = n
     }
 }
 
+/** Cor do título da faixa que está tocando. */
+@Composable
+private fun currentColor() = if (LocalForm.current.sea) Pal.Crest else Pal.Accent
+
 /** Cartão de capa quadrada com título e subtítulo (carrosséis do Início e da busca). */
 @Composable
 fun CoverCard(
@@ -95,10 +99,10 @@ fun CoverCard(
     thumb: String? = null, icon: ImageVector = Icons.Rounded.LibraryMusic, highlight: Boolean = false
 ) {
     Column(Modifier.width(size).tapRow(RoundedCornerShape(10.dp), onClick).padding(6.dp)) {
-        IconCover(size - 12.dp, icon, 8.dp, thumb)
+        IconCover(size - 12.dp, icon, if (LocalForm.current.sea) Radius.M else 8.dp, thumb)
         Spacer(Modifier.height(8.dp))
         Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-            color = if (highlight) Pal.Accent else Pal.TextC)
+            color = if (highlight) currentColor() else Pal.TextC)
         Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = Pal.Muted)
     }
 }
@@ -109,9 +113,12 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
         modifier = modifier.padding(horizontal = 16.dp, vertical = 12.dp))
 }
 
+/** Tamanho do texto secundário; os cartões de Configurações do celular usam o de leitura. */
+val LocalMutedSize = compositionLocalOf { 13.sp }
+
 @Composable
 fun MutedText(text: String, modifier: Modifier = Modifier) {
-    Text(text, color = Pal.Muted, fontSize = 13.sp, modifier = modifier)
+    Text(text, color = Pal.Muted, fontSize = LocalMutedSize.current, modifier = modifier)
 }
 
 @Composable
@@ -134,7 +141,8 @@ fun TrackRow(
     var showDl by remember { mutableStateOf(false) }
     val isCur = Player.current?.id == t.id
     val fav = Library.isFavorite(t.id)
-    val coverSize = if (LocalForm.current == Form.Tv) 64 else 52
+    val sea = LocalForm.current.sea
+    val coverSize = if (LocalForm.current == Form.Tv) 64 else if (sea) 48 else 52
 
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)
@@ -142,11 +150,11 @@ fun TrackRow(
             .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Cover(t.thumb, coverSize, 6)
+        Cover(t.thumb, coverSize, if (sea) 12 else 6)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(t.title, maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 15.sp,
-                fontWeight = FontWeight.Medium, color = if (isCur) Pal.Accent else Pal.TextC)
+                fontWeight = if (sea) FontWeight.SemiBold else FontWeight.Medium, color = if (isCur) currentColor() else Pal.TextC)
             val sub = listOf(t.channel, t.durationText).filter { it.isNotEmpty() }.joinToString(" · ")
             if (sub.isNotEmpty()) Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.5.sp, color = Pal.Muted)
         }

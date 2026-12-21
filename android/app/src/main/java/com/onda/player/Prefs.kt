@@ -37,6 +37,10 @@ object Prefs {
         get() = sp.getBoolean("reduceMotion", false)
         set(v) { sp.edit().putBoolean("reduceMotion", v).apply() }
 
+    var crestGlow: Boolean
+        get() = sp.getBoolean("crestGlow", false)
+        set(v) { sp.edit().putBoolean("crestGlow", v).apply() }
+
     // --- Atualização do Onda
     var lastAppCheck: Long
         get() = sp.getLong("lastAppCheck", 0L)

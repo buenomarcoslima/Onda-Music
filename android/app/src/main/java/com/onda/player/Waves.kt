@@ -53,6 +53,12 @@ object Look {
     var reduceMotion: Boolean
         get() = reduceState
         set(v) { reduceState = v; Prefs.reduceMotion = v }
+
+    private var glowState by mutableStateOf(Prefs.crestGlow)
+    /** Realça a linha no topo das ondas. */
+    var crestGlow: Boolean
+        get() = glowState
+        set(v) { glowState = v; Prefs.crestGlow = v }
 }
 
 // ---------------------------------------------------------------- Desenho das camadas
@@ -165,7 +171,12 @@ internal class WaveClock {
 }
 
 @Immutable
-internal class WaveScene(val clock: WaveClock, val intensity: WaveIntensity, val still: Boolean, val saver: Boolean)
+internal data class WaveScene(
+    val clock: WaveClock, val intensity: WaveIntensity, val still: Boolean, val saver: Boolean,
+    val glow: Boolean = false, val systemStill: Boolean = false,
+    /** Cobertas por outra tela: param de redesenhar, sem mudar de altura. */
+    val frozen: Boolean = false
+)
 
 /** Sem [WaveDriver] acima (prévia, TV), as ondas ficam paradas. */
 internal val LocalWaveScene = staticCompositionLocalOf { WaveScene(WaveClock(), WaveIntensity.Calm, still = true, saver = false) }
@@ -207,13 +218,16 @@ fun WaveDriver(
     intensity: WaveIntensity = Look.intensity,
     reduceMotion: Boolean = Look.reduceMotion,
     forceSaver: Boolean = false,
+    crestGlow: Boolean = Look.crestGlow,
     content: @Composable () -> Unit
 ) {
     val system = rememberSystemMotion()
     val clock = remember { WaveClock() }
     val still = reduceMotion || system.animationsOff || LocalInspectionMode.current
     val saver = forceSaver || system.powerSave
-    val scene = remember(clock, intensity, still, saver) { WaveScene(clock, intensity, still, saver) }
+    val scene = remember(clock, intensity, still, saver, crestGlow, system) {
+        WaveScene(clock, intensity, still, saver, crestGlow, system.animationsOff)
+    }
     val visible = clock.users > 0
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle, playing, still, saver, visible) {
@@ -237,12 +251,16 @@ fun OndaFundo(modifier: Modifier = Modifier, amplitude: Float = 9f, layers: Int 
         animationSpec = tween(if (scene.still) 0 else 600), label = "ondas"
     ) { profile ->
         val shown = remember(profile, layers) { profile.front(layers) }
-        Box(Modifier.fillMaxSize().clipToBounds().waves(shown, amplitude, clock, scene.still))
+        Box(Modifier.fillMaxSize().clipToBounds().waves(shown, amplitude, scene))
     }
 }
 
 /** Os caminhos são criados uma vez por tamanho; por quadro só mudam posição e escala. */
-private fun Modifier.waves(profile: WaveProfile, amplitude: Float, clock: WaveClock, still: Boolean) = drawWithCache {
+private fun Modifier.waves(profile: WaveProfile, amplitude: Float, scene: WaveScene) = drawWithCache {
+    val clock = scene.clock
+    val still = scene.still
+    val crestColor = if (scene.glow) Pal.Crest else Pal.Foam
+    val crestBoost = if (scene.glow) 2.4f else 1f
     val w = size.width
     val h = size.height
     val unit = h / UNITS
@@ -268,7 +286,7 @@ private fun Modifier.waves(profile: WaveProfile, amplitude: Float, clock: WaveCl
     }
     val ground = Offset(0f, h)
     onDrawBehind {
-        clock.frame
+        if (!scene.frozen) clock.frame
         val energy = if (still) 0.4f else clock.energy
         val height = if (still) 0.74f else 0.55f + 0.45f * energy
         for (i in layers.indices) {
@@ -278,7 +296,7 @@ private fun Modifier.waves(profile: WaveProfile, amplitude: Float, clock: WaveCl
                 scale(1f, height, ground)
             }) {
                 drawPath(areas[i], brushes[i])
-                if (l.crest > 0f) drawPath(crests[i], Pal.Foam, alpha = (0.14f + 0.1f * energy) * l.crest, style = stroke)
+                if (l.crest > 0f) drawPath(crests[i], crestColor, alpha = (0.14f + 0.1f * energy) * l.crest * crestBoost, style = stroke)
             }
         }
     }
