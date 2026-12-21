@@ -138,7 +138,7 @@ private fun PhoneLayout() {
                             label = { Text(t.label, fontSize = 11.sp, maxLines = 1) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Pal.AccentDark, selectedTextColor = Pal.Accent,
-                                indicatorColor = Pal.Accent, unselectedIconColor = Pal.Muted, unselectedTextColor = Pal.Muted
+                                indicatorColor = Pal.Action, unselectedIconColor = Pal.Muted, unselectedTextColor = Pal.Muted
                             )
                         )
                     }
@@ -299,7 +299,7 @@ private fun NowControls(t: Track, onPlaylist: () -> Unit, onDownload: () -> Unit
             }
             Box(
                 Modifier.focusRequester(playFocus).focusRing(CircleShape).size(68.dp).clip(CircleShape)
-                    .background(Pal.Accent).clickable { Player.togglePlay() },
+                    .background(actionColor(form)).clickable { Player.togglePlay() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(if (Player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Tocar/Pausar",

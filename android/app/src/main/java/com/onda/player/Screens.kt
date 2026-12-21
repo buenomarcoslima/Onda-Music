@@ -270,7 +270,7 @@ fun HomeScreen() {
         if (recent.isEmpty() && playlists.isEmpty()) {
             item {
                 MutedText("Aqui aparece o que você ouviu e suas playlists. Comece buscando uma música.", Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
-                Button(onClick = { Nav.tab = Tab.Search }, modifier = Modifier.padding(horizontal = 16.dp).focusRing(RoundedCornerShape(50))) {
+                Button(onClick = { Nav.tab = Tab.Search }, colors = actionButtonColors(), modifier = Modifier.padding(horizontal = 16.dp).focusRing(RoundedCornerShape(50))) {
                     Icon(Icons.Rounded.Search, null); Spacer(Modifier.width(8.dp)); Text("Buscar")
                 }
             }

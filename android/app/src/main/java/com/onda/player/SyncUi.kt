@@ -204,7 +204,7 @@ private fun SendDialog(onDone: (String?) -> Unit) {
             }
         },
         confirmButton = {
-            Button(onClick = { if (summary != null) onDone(summary) else start() }, enabled = !working,
+            Button(onClick = { if (summary != null) onDone(summary) else start() }, enabled = !working, colors = actionButtonColors(),
                 modifier = Modifier.focusRing(RoundedCornerShape(50))) {
                 Text(if (summary != null) "Fechar" else "Sincronizar")
             }

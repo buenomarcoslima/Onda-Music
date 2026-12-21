@@ -58,6 +58,7 @@ fun UpdateDialog() {
         },
         confirmButton = {
             Button(
+                colors = actionButtonColors(),
                 onClick = {
                     when {
                         Updater.needsPermission -> Updater.openInstallPermission(ctx)
@@ -98,7 +99,7 @@ fun UpdateSettingsSection() {
             modifier = Modifier.focusRing(RoundedCornerShape(50))) { Text("Verificar atualizações") }
         if (Updater.available) {
             Spacer(Modifier.width(10.dp))
-            Button(onClick = { Updater.resetDialog(); Updater.showDialog = true },
+            Button(onClick = { Updater.resetDialog(); Updater.showDialog = true }, colors = actionButtonColors(),
                 modifier = Modifier.focusRing(RoundedCornerShape(50))) { Text("Atualizar") }
         }
     }

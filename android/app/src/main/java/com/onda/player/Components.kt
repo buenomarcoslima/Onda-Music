@@ -33,11 +33,12 @@ import coil.compose.AsyncImage
 
 fun toast(ctx: android.content.Context, msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
 
-/** Contorno azul quando o item está selecionado pelo controle remoto (TV) ou teclado. Vai ANTES do clickable. */
+/** Contorno quando o item está selecionado pelo controle remoto (TV) ou teclado. Vai ANTES do clickable. */
 fun Modifier.focusRing(shape: Shape = RoundedCornerShape(10.dp)): Modifier = composed {
     var focused by remember { mutableStateOf(false) }
+    val color = focusColor(LocalForm.current)
     this.onFocusChanged { focused = it.hasFocus }
-        .then(if (focused) Modifier.border(3.dp, Pal.Accent, shape) else Modifier)
+        .then(if (focused) Modifier.border(3.dp, color, shape) else Modifier)
 }
 
 /** Área clicável com recorte, ondulação e contorno de foco. */
@@ -48,7 +49,7 @@ fun Modifier.tapRow(shape: Shape = RoundedCornerShape(10.dp), onClick: () -> Uni
 fun Pill(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.focusRing(CircleShape).clip(CircleShape)
-            .background(if (selected) Pal.Accent else Pal.Bg3)
+            .background(if (selected) actionColor(LocalForm.current) else Pal.Bg3)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
@@ -60,7 +61,7 @@ fun Pill(label: String, selected: Boolean, onClick: () -> Unit) {
 fun PlayFab(onClick: () -> Unit, size: Dp = 56.dp, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Box(
         modifier.focusRing(CircleShape).size(size).clip(CircleShape)
-            .background(if (enabled) Pal.Accent else Pal.Bg3)
+            .background(if (enabled) actionColor(LocalForm.current) else Pal.Bg3)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -201,7 +202,7 @@ fun AddToPlaylistDialog(t: Track, onDismiss: () -> Unit) {
                     Library.addToPlaylist(p, t)
                     toast(ctx, "Adicionada a “${p.name}”")
                     onDismiss()
-                }) { Text("Criar e adicionar") }
+                }, colors = actionButtonColors()) { Text("Criar e adicionar") }
             }
         }
     )
