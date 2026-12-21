@@ -28,6 +28,15 @@ object Prefs {
         get() = sp.getInt("cacheMb", 500)
         set(v) { sp.edit().putInt("cacheMb", v).apply() }
 
+    // --- Aparência
+    var waveIntensity: WaveIntensity
+        get() = WaveIntensity.entries.firstOrNull { it.name == sp.getString("waveIntensity", null) } ?: WaveIntensity.Calm
+        set(v) { sp.edit().putString("waveIntensity", v.name).apply() }
+
+    var reduceMotion: Boolean
+        get() = sp.getBoolean("reduceMotion", false)
+        set(v) { sp.edit().putBoolean("reduceMotion", v).apply() }
+
     // --- Atualização do Onda
     var lastAppCheck: Long
         get() = sp.getLong("lastAppCheck", 0L)

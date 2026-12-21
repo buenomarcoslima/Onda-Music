@@ -54,6 +54,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Instala ao lado do Onda publicado, sem tocar na biblioteca dele.
+            applicationIdSuffix = ".teste"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
