@@ -58,6 +58,7 @@ fun UpdateDialog() {
         },
         confirmButton = {
             Button(
+                colors = actionButtonColors(),
                 onClick = {
                     when {
                         Updater.needsPermission -> Updater.openInstallPermission(ctx)
@@ -87,18 +88,18 @@ fun UpdateDialog() {
 
 /** Seção "Atualizações" da tela de Ajustes. */
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun UpdateSettingsSection() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    Text("Atualizações", fontWeight = FontWeight.SemiBold, color = Pal.TextC)
+    SettingsTitle("Atualizações")
     MutedText("Onda ${Updater.installedVersion(ctx)}", Modifier.padding(top = 4.dp))
     MutedText(Updater.status, Modifier.padding(top = 4.dp, bottom = 8.dp))
-    Row {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(onClick = { scope.launch { Updater.check(ctx, silent = false) } },
             modifier = Modifier.focusRing(RoundedCornerShape(50))) { Text("Verificar atualizações") }
         if (Updater.available) {
-            Spacer(Modifier.width(10.dp))
-            Button(onClick = { Updater.resetDialog(); Updater.showDialog = true },
+            Button(onClick = { Updater.resetDialog(); Updater.showDialog = true }, colors = actionButtonColors(),
                 modifier = Modifier.focusRing(RoundedCornerShape(50))) { Text("Atualizar") }
         }
     }

@@ -57,7 +57,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleIntent(intent)
-        setContent { OndaTheme { Root() } }
+        setContent {
+            OndaTheme {
+                // Na TV não há ondas: nem o relógio delas é criado.
+                if (LocalForm.current == Form.Tv) Root() else WaveDriver(Player.isPlaying) { Root() }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -104,9 +109,14 @@ private fun Root() {
     ) { Nav.tab = Tab.Home }
 
     Box(Modifier.fillMaxSize().background(Pal.Bg0)) {
-        if (form == Form.Phone) PhoneLayout() else WideLayout(form)
-        if (Nav.showNow && Player.current != null) NowPlaying(onClose = { Nav.showNow = false })
-        else if (Nav.showNow) Nav.showNow = false
+        when (form) {
+            Form.Phone -> PhoneLayout { Content(it) }
+            Form.Wide -> SeaWideLayout { Content(it) }
+            Form.Tv -> TvLayout()
+        }
+        if (form.sea) SeaNowPlaying(onClose = { Nav.showNow = false })
+        else if (Nav.showNow && Player.current != null) NowPlaying(onClose = { Nav.showNow = false })
+        if (Nav.showNow && Player.current == null) Nav.showNow = false
         if (Updater.showDialog) UpdateDialog()
     }
 }
@@ -121,86 +131,53 @@ private fun Content(tab: Tab) {
     }
 }
 
-// ---------------------------------------------------------------- Celular: barra embaixo
+// ---------------------------------------------------------------- TV: barra lateral
 
 @Composable
-private fun PhoneLayout() {
-    Scaffold(
-        containerColor = Pal.Bg0,
-        bottomBar = {
-            Column {
-                if (Player.current != null) MiniPlayer(onOpen = { Nav.showNow = true })
-                NavigationBar(containerColor = Pal.Bg1) {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(
-                            selected = Nav.tab == t, onClick = { Nav.tab = t },
-                            icon = { Icon(t.icon, t.label) },
-                            label = { Text(t.label, fontSize = 11.sp, maxLines = 1) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Pal.AccentDark, selectedTextColor = Pal.Accent,
-                                indicatorColor = Pal.Accent, unselectedIconColor = Pal.Muted, unselectedTextColor = Pal.Muted
-                            )
-                        )
-                    }
-                }
-            }
-        }
-    ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) { Content(Nav.tab) }
-    }
-}
-
-// ---------------------------------------------------------------- Tablet e TV: barra lateral
-
-@Composable
-private fun SideItem(tab: Tab, selected: Boolean, expanded: Boolean, modifier: Modifier = Modifier) {
+private fun SideItem(tab: Tab, selected: Boolean, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(10.dp)
     Row(
         modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)
             .focusRing(shape).clip(shape)
             .background(if (selected) SideSelected else androidx.compose.ui.graphics.Color.Transparent)
             .clickable { Nav.tab = tab }
-            .padding(horizontal = 12.dp, vertical = if (expanded) 14.dp else 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (expanded) Arrangement.Start else Arrangement.Center
+            .padding(horizontal = 12.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(tab.icon, tab.label, tint = if (selected) Pal.Accent else Pal.Muted, modifier = Modifier.size(if (expanded) 28.dp else 26.dp))
-        if (expanded) {
-            Spacer(Modifier.width(16.dp))
-            Text(tab.label, fontSize = 18.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) Pal.TextC else Pal.Muted)
-        }
+        Icon(tab.icon, tab.label, tint = if (selected) Pal.Accent else Pal.Muted, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(tab.label, fontSize = 18.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = if (selected) Pal.TextC else Pal.Muted)
     }
 }
 
 private val SideSelected = androidx.compose.ui.graphics.Color(0x1FFFFFFF)
 
 @Composable
-private fun WideLayout(form: Form) {
-    val tv = form == Form.Tv
+private fun TvLayout() {
     val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (tv) { delay(300); runCatching { firstFocus.requestFocus() } } }
+    LaunchedEffect(Unit) { delay(300); runCatching { firstFocus.requestFocus() } }
 
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(if (tv) 12.dp else 0.dp)) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp)) {
         Row(Modifier.weight(1f).fillMaxWidth()) {
             Column(
-                Modifier.width(if (tv) 240.dp else 96.dp).fillMaxHeight()
+                Modifier.width(240.dp).fillMaxHeight()
                     .clip(RoundedCornerShape(12.dp)).background(Pal.Bg1).padding(vertical = 12.dp)
             ) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = if (tv) Arrangement.Start else Arrangement.Center) {
-                    Image(painterResource(R.drawable.logo_onda), "Onda", Modifier.size(if (tv) 36.dp else 40.dp))
-                    if (tv) { Spacer(Modifier.width(12.dp)); Text("Onda", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Pal.TextC) }
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(painterResource(R.drawable.logo_onda), "Onda", Modifier.size(36.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text("Onda", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Pal.TextC)
                 }
                 Spacer(Modifier.height(8.dp))
                 Tab.entries.forEach { t ->
-                    SideItem(t, Nav.tab == t, tv, if (Nav.tab == t) Modifier.focusRequester(firstFocus) else Modifier)
+                    SideItem(t, Nav.tab == t, if (Nav.tab == t) Modifier.focusRequester(firstFocus) else Modifier)
                 }
             }
             Spacer(Modifier.width(8.dp))
             Box(
                 Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp))
-                    .background(Pal.Bg1).padding(horizontal = if (tv) 24.dp else 8.dp)
+                    .background(Pal.Bg1).padding(horizontal = 24.dp)
             ) { Content(Nav.tab) }
         }
         if (Player.current != null) {
@@ -213,7 +190,7 @@ private fun WideLayout(form: Form) {
 // ---------------------------------------------------------------- Player
 
 @Composable
-private fun rememberPosition(intervalMs: Long): State<Long> {
+fun rememberPosition(intervalMs: Long): State<Long> {
     val pos = remember { mutableLongStateOf(Player.position()) }
     LaunchedEffect(Player.current?.id, Player.isPlaying) {
         while (true) {
@@ -299,7 +276,7 @@ private fun NowControls(t: Track, onPlaylist: () -> Unit, onDownload: () -> Unit
             }
             Box(
                 Modifier.focusRequester(playFocus).focusRing(CircleShape).size(68.dp).clip(CircleShape)
-                    .background(Pal.Accent).clickable { Player.togglePlay() },
+                    .background(actionColor(form)).clickable { Player.togglePlay() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(if (Player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Tocar/Pausar",

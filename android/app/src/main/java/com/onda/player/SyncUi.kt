@@ -43,7 +43,7 @@ fun SyncSettingsSection() {
     var sending by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf("") }
 
-    Text("Sincronizar pela rede", fontWeight = FontWeight.SemiBold, color = Pal.TextC)
+    SettingsTitle("Sincronizar pela rede")
     MutedText(
         if (tv) "Junta a biblioteca desta TV com a de um celular ou PC na mesma rede Wi-Fi. Escolha Receber: aparece um PIN, " +
             "que você digita no outro aparelho em Sincronizar pela rede → Enviar."
@@ -204,7 +204,7 @@ private fun SendDialog(onDone: (String?) -> Unit) {
             }
         },
         confirmButton = {
-            Button(onClick = { if (summary != null) onDone(summary) else start() }, enabled = !working,
+            Button(onClick = { if (summary != null) onDone(summary) else start() }, enabled = !working, colors = actionButtonColors(),
                 modifier = Modifier.focusRing(RoundedCornerShape(50))) {
                 Text(if (summary != null) "Fechar" else "Sincronizar")
             }
