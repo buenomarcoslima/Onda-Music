@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace Onda.Core;
 
@@ -33,6 +35,23 @@ public sealed class AppSettings
     public int CacheLimitMb { get; set; } = 1000;
     public bool StartWithWindows { get; set; }
 
+    // --- Aparência
+    public const string Calm = "calm", Ocean = "ocean";
+    public string WaveIntensity { get; set; } = Calm;         // calm = ondas como detalhe | ocean = mar no app inteiro
+    public bool ReduceMotion { get; set; }                    // soma-se ao ajuste do Windows
+
+    // --- Busca
+    public const int RecentSearchCount = 8;
+    public List<string> RecentSearches { get; set; } = new(); // mais recente primeiro, só neste PC
+
+    /// <summary>Guarda a busca no topo da lista, sem repetir.</summary>
+    public void RememberSearch(string query)
+    {
+        RecentSearches.RemoveAll(q => string.Equals(q, query, StringComparison.CurrentCultureIgnoreCase));
+        RecentSearches.Insert(0, query);
+        if (RecentSearches.Count > RecentSearchCount) RecentSearches.RemoveRange(RecentSearchCount, RecentSearches.Count - RecentSearchCount);
+    }
+
     // --- Ponto flutuante
     public bool OverlayEnabled { get; set; } = true;
     public string OverlayPosition { get; set; } = "center";   // left | center | right
@@ -58,6 +77,8 @@ public sealed class AppSettings
     {
         if (Volume < 0 || Volume > 1 || double.IsNaN(Volume)) Volume = 0.7;
         if (Repeat < 0 || Repeat > 2) Repeat = 0;
+        if (WaveIntensity is not (Calm or Ocean)) WaveIntensity = Calm;
+        RecentSearches = (RecentSearches ?? new()).Where(q => !string.IsNullOrWhiteSpace(q)).Take(RecentSearchCount).ToList();
         if (CacheLimitMb < 100) CacheLimitMb = 100;
         if (OverlayPosition is not ("left" or "center" or "right")) OverlayPosition = "center";
         if (string.IsNullOrWhiteSpace(DownloadDir))

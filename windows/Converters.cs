@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 
 namespace Onda;
 
-/// <summary>Caminho do arquivo -> miniatura pequena (decodificada em 120px, com cache LRU simples).</summary>
+/// <summary>Caminho do arquivo -> miniatura (160 px de largura; ConverterParameter=320 para cartões e capas), com cache simples.</summary>
 public sealed class PathToImageConverter : IValueConverter
 {
     static readonly Dictionary<string, BitmapImage> Cache = new();
@@ -15,14 +15,16 @@ public sealed class PathToImageConverter : IValueConverter
     public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is not string path || path.Length == 0) return null;
-        if (Cache.TryGetValue(path, out var hit)) return hit;
+        int width = parameter is string p && int.TryParse(p, out var n) ? n : 160;
+        var key = width + "|" + path;
+        if (Cache.TryGetValue(key, out var hit)) return hit;
         try
         {
             var bi = new BitmapImage();
             bi.BeginInit();
             bi.CacheOption = BitmapCacheOption.OnLoad;
             bi.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-            bi.DecodePixelWidth = 160;
+            bi.DecodePixelWidth = width;
             bi.UriSource = new Uri(path);
             bi.EndInit();
             bi.Freeze();
@@ -31,7 +33,7 @@ public sealed class PathToImageConverter : IValueConverter
                 var keys = new List<string>(Cache.Keys);
                 for (int i = 0; i < keys.Count / 2; i++) Cache.Remove(keys[i]);
             }
-            Cache[path] = bi;
+            Cache[key] = bi;
             return bi;
         }
         catch { return null; }

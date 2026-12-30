@@ -44,9 +44,7 @@ public partial class MainWindow
 
     void RefreshHome()
     {
-        int h = DateTime.Now.Hour;
-        HomeGreeting.Text = h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite";
-
+        RefreshHeader();
         BuildShortcuts();
 
         bool hasRecent = History.Recent.Count > 0;
@@ -72,7 +70,7 @@ public partial class MainWindow
         foreach (var pl in App.Library.Playlists.Take(7))
         {
             var p = pl;
-            HomeShortcuts.Children.Add(MakeTile(null, p, null, () => PlaylistList.SelectedItem = p));
+            HomeShortcuts.Children.Add(MakeTile(null, p, null, () => OpenPlaylist(p)));
         }
         UpdateShortcutColumns();
     }
@@ -95,7 +93,7 @@ public partial class MainWindow
         var cover = new Grid
         {
             Width = 56, Height = 56,
-            Background = (Brush)FindResource(glyph != null ? "Accent" : "Bg3"),
+            Background = (Brush)FindResource(glyph != null ? "FavoriteFill" : "Bg3"),
             // arredonda só os cantos da esquerda (o retângulo é mais largo que a capa)
             Clip = new RectangleGeometry(new Rect(0, 0, 66, 56), 6, 6)
         };
@@ -151,7 +149,7 @@ public partial class MainWindow
                 {
                     if (pl.Tracks.Count > 0) { _p.Shuffle = false; _p.PlayQueue(pl.Tracks.ToList(), 0); }
                 }
-                else PlaylistList.SelectedItem = pl;
+                else OpenPlaylist(pl);
                 break;
         }
     }

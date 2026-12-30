@@ -134,12 +134,15 @@ public partial class MainWindow : Window
         ImportBtn.Visibility = _importTracks != null ? Visibility.Visible : Visibility.Collapsed;
         BackToResultsBtn.Visibility = _resultsStatus != null ? Visibility.Visible : Visibility.Collapsed;
 
-        SeekSlider.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, _) => _dragging = true));
-        SeekSlider.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) =>
+        foreach (var seek in new[] { SeekSlider, NowSeek })
         {
-            _dragging = false;
-            _p.Seek(SeekSlider.Value);
-        }));
+            seek.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, _) => _dragging = true));
+            seek.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) =>
+            {
+                _dragging = false;
+                _p.Seek(seek.Value);
+            }));
+        }
 
         _p.PropertyChanged += OnPlayerChanged;
         App.Setup.PropertyChanged += OnSetupChanged;
@@ -156,11 +159,14 @@ public partial class MainWindow : Window
             App.Library.Favorites.CollectionChanged -= OnFavsChanged;
             App.Downloads.Jobs.CollectionChanged -= OnJobsChanged;
             DisposeHome();
+            DisposeNow();
             _tick.Stop(); _toastTimer.Stop();
             _searchCts?.Cancel();
             AppSettings.Current.Save();
         };
 
+        InitSea();
+        InitNow();
         _ready = true;
         UpdatePlayerUi();
         UpdateBanner();
@@ -178,11 +184,16 @@ public partial class MainWindow : Window
     {
         ViewHome.Visibility = v == "home" ? Visibility.Visible : Visibility.Collapsed;
         ViewSearch.Visibility = v == "search" ? Visibility.Visible : Visibility.Collapsed;
+        ViewLib.Visibility = v == "library" ? Visibility.Visible : Visibility.Collapsed;
         ViewFav.Visibility = v == "favorites" ? Visibility.Visible : Visibility.Collapsed;
         ViewPlaylist.Visibility = v == "playlist" ? Visibility.Visible : Visibility.Collapsed;
         ViewDl.Visibility = v == "downloads" ? Visibility.Visible : Visibility.Collapsed;
         ViewSet.Visibility = v == "settings" ? Visibility.Visible : Visibility.Collapsed;
+        ShowHeader(v);
+        CloseNow();
         if (v == "home") RefreshHome();
+        if (v == "library") RefreshLibrary();
+        if (v == "search") UpdateSearchSections();
         if (v == "favorites") UpdateFavEmpty();
         if (v == "settings") LoadSettingsUi();
     }
@@ -201,7 +212,7 @@ public partial class MainWindow : Window
         if (!_ready || _navBusy) return;
         if (PlaylistList.SelectedItem is not Playlist pl) return;
         _navBusy = true;
-        NavHome.IsChecked = false; NavSearch.IsChecked = false; NavFav.IsChecked = false; NavDl.IsChecked = false; NavSet.IsChecked = false;
+        NavHome.IsChecked = false; NavSearch.IsChecked = false; NavLib.IsChecked = false; NavFav.IsChecked = false; NavDl.IsChecked = false; NavSet.IsChecked = false;
         _navBusy = false;
         SelectPlaylist(pl);
     }
@@ -216,6 +227,14 @@ public partial class MainWindow : Window
         PlName.Text = pl.Name;
         UpdatePlHeader();
         ShowView("playlist");
+    }
+
+    // Clicar no item já escolhido não troca de tela, mas precisa sair do Tocando agora.
+    void Nav_Click(object sender, RoutedEventArgs e) => CloseNow();
+
+    void PlaylistList_MouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject src && ItemsControl.ContainerFromElement(PlaylistList, src) is ListBoxItem) CloseNow();
     }
 
     void OnPlTracksChanged(object? s, NotifyCollectionChangedEventArgs e) => UpdatePlHeader();
@@ -256,7 +275,10 @@ public partial class MainWindow : Window
         using var cts = new CancellationTokenSource();
         _searchCts = cts;
         _lastQuery = q;
-        SetStatus("Buscando…");
+        if (!q.StartsWith("http", StringComparison.OrdinalIgnoreCase)) AppSettings.Current.RememberSearch(q);
+        SetStatus("Buscando na fonte de áudio…");
+        _noResults = false;
+        SetSearching(true);
         ResultsList.ItemsSource = Results;
         BackToResultsBtn.Visibility = Visibility.Collapsed;
         _resultsStatus = null;
@@ -299,6 +321,8 @@ public partial class MainWindow : Window
             cts.Token.ThrowIfCancellationRequested();
             foreach (var playlist in playlists) PlaylistResults.Add(playlist);
             foreach (var t in tracks) Results.Add(App.Library.Canon(t));
+            _noResults = Results.Count == 0 && PlaylistResults.Count == 0;
+            SetSearching(false);
             SetStatus(playlistsFailed
                 ? $"{tracks.Count} faixa(s) · Não foi possível buscar playlists."
                 : Results.Count == 0 && PlaylistResults.Count == 0 ? "Nada encontrado. Tente outros termos."
@@ -313,7 +337,7 @@ public partial class MainWindow : Window
             AppPaths.Log("Busca: " + ex.Message);
             SetStatus(ex.Message);
         }
-        finally { if (cts == _searchCts) _searchCts = null; }
+        finally { if (cts == _searchCts) { _searchCts = null; SetSearching(false); } }
     }
 
     async Task OpenOnlinePlaylistAsync(OnlinePlaylist playlist)
@@ -391,6 +415,18 @@ public partial class MainWindow : Window
         else if (item.DataContext is OnlinePlaylist playlist) _ = OpenOnlinePlaylistAsync(playlist);
     }
 
+    /// <summary>Teclado nas listas: Enter toca; a tecla de menu (ou Shift+F10) abre as opções da faixa.</summary>
+    void List_KeyDown(object sender, KeyEventArgs e)
+    {
+        var lb = (ListBox)sender;
+        if (lb.SelectedItem is not Track t) return;
+        bool menu = e.Key == Key.Apps || (e.Key == Key.System && e.SystemKey == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift);
+        if (e.Key == Key.Enter) PlayFrom(lb, t);
+        else if (menu && lb.ItemContainerGenerator.ContainerFromItem(t) is ListBoxItem row) ShowMore(row, t, lb);
+        else return;
+        e.Handled = true;
+    }
+
     void PlayFrom(ListBox lb, Track t)
     {
         var all = lb.Items.OfType<Track>().ToList();
@@ -424,7 +460,7 @@ public partial class MainWindow : Window
         }
     }
 
-    void ShowMore(Button anchor, Track t, ListBox lb)
+    void ShowMore(FrameworkElement anchor, Track t, ListBox lb)
     {
         var cm = new ContextMenu { PlacementTarget = anchor, Placement = PlacementMode.Bottom };
         void Item(string glyph, string header, Action a) { var m = new MenuItem { Header = header, Icon = glyph }; m.Click += (_, _) => a(); cm.Items.Add(m); }
@@ -471,10 +507,11 @@ public partial class MainWindow : Window
         int n = App.Library.Favorites.Count;
         FavCount.Text = n == 1 ? "1 faixa" : n + " faixas";
         LibFavCount.Text = FavCount.Text;
+        LibFavTileCount.Text = FavCount.Text;
         FavEmpty.Visibility = n == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    void OnFavsChanged(object? s, NotifyCollectionChangedEventArgs e) { UpdateFavEmpty(); UpdateHeart(); }
+    void OnFavsChanged(object? s, NotifyCollectionChangedEventArgs e) { UpdateFavEmpty(); UpdateHeart(); RefreshHeader(); }
 
     void FavPlay_Click(object sender, RoutedEventArgs e) { if (App.Library.Favorites.Count > 0) { _p.Shuffle = false; _p.PlayQueue(App.Library.Favorites.ToList(), 0); } }
     void FavShuffle_Click(object sender, RoutedEventArgs e) => StartShuffled(App.Library.Favorites.ToList());
@@ -532,6 +569,7 @@ public partial class MainWindow : Window
             });
         ShowToast(tracks.Count == 1 ? "Download adicionado" : $"{tracks.Count} downloads adicionados");
         NavDl.IsChecked = true;
+        CloseNow();
     }
 
     void Job_Click(object sender, RoutedEventArgs e)
@@ -570,6 +608,9 @@ public partial class MainWindow : Window
         DlBadge.Text = active > 0 ? active.ToString() : "";
         DlBadge.Visibility = active > 0 ? Visibility.Visible : Visibility.Collapsed;
         DlEmpty.Visibility = App.Downloads.Jobs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        LibDlTileCount.Text = active > 0 ? (active == 1 ? "1 em andamento" : active + " em andamento")
+            : App.Downloads.Jobs.Count == 0 ? "Nenhum nesta sessão" : "Concluídos";
+        if (_view == "downloads") RefreshHeader();
     }
 
     // ======================================================== Player
@@ -601,9 +642,10 @@ public partial class MainWindow : Window
         ShuffleBtn.Foreground = (Brush)FindResource(_p.Shuffle ? "Accent" : "Muted");
         RepeatBtn.Foreground = (Brush)FindResource(_p.Repeat > 0 ? "Accent" : "Muted");
         RepeatBtn.Content = _p.RepeatGlyph;
-        MuteBtn.Content = _p.VolumeGlyph;
-        _volUpdating = true; VolSlider.Value = _p.Volume; _volUpdating = false;
+        MuteBtn.Content = NowMute.Content = _p.VolumeGlyph;
+        _volUpdating = true; VolSlider.Value = NowVol.Value = _p.Volume; _volUpdating = false;
         SeekSlider.IsEnabled = t != null && !_p.IsLoading;
+        UpdateNowUi();
         UpdateSeek();
         UpdateHeart();
         UpdateCover();
@@ -612,12 +654,12 @@ public partial class MainWindow : Window
     void UpdateSeek()
     {
         double dur = _p.Duration, pos = _p.Position;
-        DurText.Text = dur > 0 ? Track.FormatTime(dur) : "0:00";
-        if (_dragging) { PosText.Text = Track.FormatTime(SeekSlider.Value); return; }
-        PosText.Text = Track.FormatTime(pos);
+        DurText.Text = NowDur.Text = dur > 0 ? Track.FormatTime(dur) : "0:00";
+        if (_dragging) return;
+        PosText.Text = NowPos.Text = Track.FormatTime(pos);
         _seekUpdating = true;
-        SeekSlider.Maximum = Math.Max(1, dur);
-        SeekSlider.Value = Math.Min(pos, SeekSlider.Maximum);
+        SeekSlider.Maximum = NowSeek.Maximum = Math.Max(1, dur);
+        SeekSlider.Value = NowSeek.Value = Math.Min(pos, SeekSlider.Maximum);
         _seekUpdating = false;
     }
 
@@ -625,9 +667,13 @@ public partial class MainWindow : Window
     {
         var t = _p.Current;
         bool fav = t?.IsFavorite == true;
-        NpHeart.Content = fav ? "\uEB52" : "\uEB51";
-        NpHeart.Foreground = (Brush)FindResource(fav ? "Coral" : "Muted");
-        NpHeart.IsEnabled = t != null;
+        foreach (var b in new[] { NpHeart, NowHeart })
+        {
+            b.Content = fav ? "\uEB52" : "\uEB51";
+            b.Foreground = (Brush)FindResource(fav ? "Coral" : "Muted");
+            b.ToolTip = fav ? "Remover dos favoritos" : "Favoritar";
+            b.IsEnabled = t != null;
+        }
     }
 
     void UpdateCover()
@@ -635,7 +681,9 @@ public partial class MainWindow : Window
         var path = _p.Current?.ThumbPath;
         if (path == _coverPath) return;
         _coverPath = path;
-        CoverImg.Source = path == null ? null : new PathToImageConverter().Convert(path, typeof(ImageSource), null!, null!) as ImageSource;
+        ImageSource? Load(string? size) => path == null ? null : new PathToImageConverter().Convert(path, typeof(ImageSource), size!, null!) as ImageSource;
+        CoverImg.ImageSource = Load(null);
+        NowCoverImg.ImageSource = Load("320");
     }
 
     void Play_Click(object s, RoutedEventArgs e) => _p.Toggle();
@@ -656,24 +704,28 @@ public partial class MainWindow : Window
     {
         if (!_ready || _volUpdating) return;
         _p.Volume = e.NewValue;
-        MuteBtn.Content = _p.VolumeGlyph;
+        _volUpdating = true; VolSlider.Value = NowVol.Value = _p.Volume; _volUpdating = false;
+        MuteBtn.Content = NowMute.Content = _p.VolumeGlyph;
     }
 
     void Seek_Changed(object s, RoutedPropertyChangedEventArgs<double> e)
     {
         if (!_ready || _seekUpdating) return;
-        if (_dragging) { PosText.Text = Track.FormatTime(e.NewValue); return; }
+        if (_dragging) { PosText.Text = NowPos.Text = Track.FormatTime(e.NewValue); return; }
         _p.Seek(e.NewValue);
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
-        if (e.Key == Key.Space && Keyboard.FocusedElement is not (TextBox or ComboBox or ComboBoxItem))
-        {
-            _p.Toggle();
-            e.Handled = true;
-        }
+        if (e.Key is Key.Tab or Key.Up or Key.Down or Key.Left or Key.Right) _keyboardNav = true;
+        if (HandleShortcut(e.Key)) e.Handled = true;
+    }
+
+    protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseDown(e);
+        _keyboardNav = false;
     }
 
     // ======================================================== Aviso de componentes
@@ -716,6 +768,9 @@ public partial class MainWindow : Window
         SetFolder.Text = s.DownloadDir;
         SetOverlay.IsChecked = s.OverlayEnabled;
         SetAuto.IsChecked = s.StartWithWindows;
+        SetOcean.IsChecked = WaveEngine.IsOcean;
+        SetCalm.IsChecked = !WaveEngine.IsOcean;
+        SetReduce.IsChecked = s.ReduceMotion;
         FillSimple(SetPos, new (string, object)[] { ("Centro", "center"), ("Esquerda", "left"), ("Direita", "right") }, v => (string)v == s.OverlayPosition);
         FillSimple(SetCache, new (string, object)[] { ("250 MB", 250), ("500 MB", 500), ("1 GB", 1000), ("2 GB", 2000), ("5 GB", 5000) }, v => (int)v == s.CacheLimitMb);
         FillSimple(SetCookies, new (string, object)[] { ("Não usar", "none"), ("Firefox", "firefox"), ("Chrome", "chrome"), ("Edge", "edge"), ("Brave", "brave") }, v => (string)v == s.CookiesBrowser);
@@ -744,6 +799,11 @@ public partial class MainWindow : Window
         if ((SetCookies.SelectedItem as ComboBoxItem)?.Tag is string ck) s.CookiesBrowser = ck;
         bool auto = SetAuto.IsChecked == true;
         if (auto != s.StartWithWindows) { s.StartWithWindows = auto; Native.SetAutostart(auto); }
+        var waves = SetOcean.IsChecked == true ? AppSettings.Ocean : AppSettings.Calm;
+        bool look = waves != s.WaveIntensity || SetReduce.IsChecked != s.ReduceMotion;
+        s.WaveIntensity = waves;
+        s.ReduceMotion = SetReduce.IsChecked == true;
+        if (look) ApplyLook();
         s.Save();
         App.ApplyOverlay();
         _ = overlayWas;
