@@ -139,19 +139,42 @@ object Yt {
     fun audioUrlBlocking(id: String): String {
         val now = System.currentTimeMillis()
         urlCache[id]?.let { if (it.expiresAt > now) return it.url }
-        val info = try { StreamInfo.getInfo(yt, "https://www.youtube.com/watch?v=$id") } catch (e: Exception) { throw friendly(e) }
-        val a = pickAudio(info) ?: throw YtException("Nenhum áudio disponível para esta faixa.")
+        failures.remove(id)
+        val info = try { StreamInfo.getInfo(yt, "https://www.youtube.com/watch?v=$id") } catch (e: Exception) {
+            knownReason(e)?.let { failures[id] = it }
+            throw friendly(e)
+        }
+        val a = pickAudio(info)
+        if (a == null) {
+            val reason = "Nenhum áudio disponível para esta faixa."
+            failures[id] = reason
+            throw YtException(reason)
+        }
         urlCache[id] = CachedUrl(a.content, now + 4 * 60 * 60 * 1000L)
         return a.content
     }
 
     fun forgetUrl(id: String) { urlCache.remove(id) }
 
+    // O erro que chega à interface pela sessão de mídia perde a causa; o motivo fica guardado aqui.
+    private val failures = ConcurrentHashMap<String, String>()
+
+    /** Por que a última tentativa de obter o áudio desta faixa falhou, em palavras para o usuário. */
+    fun failureReason(id: String): String? = failures[id]
+
     fun friendly(e: Throwable): YtException {
         if (e is YtException) return e
+        return YtException(knownReason(e) ?: e.message?.take(180)?.ifBlank { null } ?: "Falha ao falar com a fonte de áudio.")
+    }
+
+    /** Motivo em português, ou null se o erro não for um dos conhecidos. */
+    fun knownReason(e: Throwable): String? {
         val m = (e.message ?: "").lowercase()
-        val text = when {
-            e is java.net.UnknownHostException || e is java.net.SocketTimeoutException || e is java.net.ConnectException ->
+        val offline = generateSequence(e) { it.cause }.take(5).any {
+            it is java.net.UnknownHostException || it is java.net.SocketTimeoutException || it is java.net.ConnectException
+        }
+        return when {
+            offline ->
                 "Sem conexão com a internet."
             "429" in m || "recaptcha" in m -> "A fonte de áudio limitou as requisições. Aguarde alguns minutos."
             "sign in" in m || "confirm you" in m || "bot" in m -> "A fonte de áudio pediu verificação anti-robô. Tente de novo mais tarde."
@@ -159,8 +182,7 @@ object Yt {
             "private" in m -> "Este vídeo é privado."
             "unavailable" in m || "not available" in m || "removed" in m -> "Vídeo indisponível."
             "geo" in m || "country" in m -> "Vídeo bloqueado na sua região."
-            else -> e.message?.take(180)?.ifBlank { null } ?: "Falha ao falar com a fonte de áudio."
+            else -> null
         }
-        return YtException(text)
     }
 }
