@@ -1,12 +1,16 @@
-# Onda Music 2.1.0
+# Onda Music 2.2.0
 
-- Android com visual novo de ondas do mar, no celular e no tablet. As ondas se movem enquanto a música toca.
-- Escolha o estilo em Configurações → Aparência: Calmo (ondas discretas) ou Oceano (mar no app inteiro).
-- Opções "Reduzir movimento" e "Brilho de crista" para as ondas.
-- Biblioteca do celular com abas: Favoritos, Playlists, Histórico e Downloads.
-- "Tocando agora" redesenhado, com o tempo que falta para a música acabar.
-- No celular, as Configurações agora abrem pela engrenagem no topo do Início.
+**Windows, com visual novo:**
 
-**Android:** se você já usa a 2.0.0, instala por cima, sem perder favoritos nem playlists.
+- Ondas do mar que se movem enquanto a música toca. Em Configurações, escolha Calmo (ondas discretas) ou Oceano (mar no app inteiro), ou ligue "Reduzir movimento".
+- Nova tela Biblioteca, com Playlists, Músicas e Histórico.
+- Nova tela "Tocando agora", com capa grande e as próximas músicas da fila.
+- Botão flutuante redesenhado: recolhido, mostra uma pequena onda com a cor do estado; aberto, mostra a capa e o tempo da música.
+- A busca lembra as suas pesquisas recentes.
+- Atalhos de teclado: "/" para buscar, Ctrl+1 a Ctrl+4 para trocar de tela e Esc para fechar o "Tocando agora".
 
-**TV e Windows:** sem mudanças nesta versão.
+**TV e celular:**
+
+- Quando uma música não toca, o Onda agora mostra o motivo, como falta de internet ou verificação pedida pela fonte de áudio.
+
+A atualização instala por cima, sem perder favoritos nem playlists.
