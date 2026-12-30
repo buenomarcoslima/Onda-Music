@@ -93,7 +93,11 @@ object Player {
             val c = controller ?: return
             val id = c.currentMediaItem?.mediaId
             if (id != null) Yt.forgetUrl(id)   // o link pode ter expirado
-            error = "Não foi possível tocar esta faixa."
+            error = id?.let { Yt.failureReason(it) } ?: when (e.errorCode) {
+                PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+                PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "Sem conexão com a internet."
+                else -> "Não foi possível tocar esta faixa."
+            }
             failStreak++
             if (failStreak < 3 && c.hasNextMediaItem()) {
                 c.seekToNextMediaItem(); c.prepare(); c.play()
