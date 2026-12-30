@@ -34,6 +34,7 @@ public partial class MainWindow
         RootGrid.Margin = max ? SystemParameters.WindowResizeBorderThickness : new Thickness(0);
         MaxBtn.Content = max ? "\uE923" : "\uE922";   // restaurar / maximizar
         MaxBtn.ToolTip = max ? "Restaurar" : "Maximizar";
+        WaveEngine.Refresh();   // minimizada, as ondas dela param
     }
 
     void MinimizeWindow_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);

@@ -80,7 +80,7 @@ public sealed class PlayerService : ObservableBase
         {
             if (!Set(ref _shuffle, value)) return;
             AppSettings.Current.Shuffle = value;
-            if (_queue.Count > 0 && _pos >= 0) { int cur = _order[_pos]; BuildOrder(cur); }
+            if (_queue.Count > 0 && _pos >= 0) { int cur = _order[_pos]; BuildOrder(cur); QueueChanged?.Invoke(); }
         }
     }
 
@@ -101,6 +101,22 @@ public sealed class PlayerService : ObservableBase
         _queue = tracks.ToList();
         start = Math.Clamp(start, 0, _queue.Count - 1);
         BuildOrder(start);
+        _failStreak = 0;
+        _ = LoadCurrentAsync();
+    }
+
+    /// <summary>A fila ou a posição nela mudou.</summary>
+    public event Action? QueueChanged;
+
+    /// <summary>Próximas faixas, já na ordem do aleatório.</summary>
+    public List<Track> Upcoming(int max) =>
+        _pos < 0 ? new() : _order.Skip(_pos + 1).Take(max).Select(i => _queue[i]).ToList();
+
+    /// <summary>Pula para a faixa que está a "ahead" posições da próxima (0 = a próxima).</summary>
+    public void PlayUpcoming(int ahead)
+    {
+        if (_pos < 0 || ahead < 0 || _pos + 1 + ahead >= _order.Count) return;
+        _pos += 1 + ahead;
         _failStreak = 0;
         _ = LoadCurrentAsync();
     }
@@ -226,6 +242,7 @@ public sealed class PlayerService : ObservableBase
         if (_current != null) _current.IsCurrent = false;
         Current = t;
         t.IsCurrent = true;
+        QueueChanged?.Invoke();
         ResetListened();
         Error = null; IsLoading = true; LoadProgress = 0; Position = 0; Duration = t.Duration; IsPlaying = false;
         CloseAudio();
